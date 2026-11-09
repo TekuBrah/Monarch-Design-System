@@ -1062,6 +1062,68 @@ Examples: `"Monarch logo, Style = Thick.svg"` → `monarch_logo_style_thick` · 
 
 ---
 
+## Banner
+
+**Figma node:** `801:4359` (`Frame 341`) in the case study
+`v9MI8jxTaXiJA234Hkanlf`, inside the high-risk Bottom Sheet `801:4352`. A raw
+frame, not an instance of any DS component. Built at Gate 102 (v2.14.0,
+proposed R102-8).
+
+### Props
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `tone` | `'error'` | — (required) | Widens later without a break |
+| `title` | `string` | — (required) | First paragraph ("Warning") |
+| `description` | `string` | — | Second paragraph ("High-Risk Transfer"); omitted, no paragraph renders |
+| `id` | `string` | — | On the root |
+| `className` | `string` | — | After the tone modifier |
+
+### Token mapping
+
+| part | Figma binding | token |
+|---|---|---|
+| fill | `surface/error/default` | `--mapped-surface-error-default` (`--alias-error-600`, `#bc3f42`, both themes) |
+| text | `text/on-color/heading` | `--mapped-text-on-color-heading` (`#ffffff`, both themes) |
+| type | `header/h6` | `.type-header-h6` (20/24, 600) on both paragraphs |
+| padding | raw 16 (vertical); none horizontal | `--brand-scale-400` on all sides (horizontal: flagged, see below) |
+| radius | raw 8 | `--brand-scale-200` |
+| paragraph gap | `Scale/600` paragraph spacing | `gap: --brand-scale-600` (24px) |
+
+Centred (`align-items` and `text-align`). Theme-invariant: both tokens
+resolve the same in light and dark, so there is no dark block.
+
+### Figma notes
+
+- **Horizontal padding is not drawn.** Figma's text is auto-width and never
+  wraps, so its frame needs none. Code text can wrap, so the 16px vertical
+  padding is applied on all four sides to keep a wrapped line off the edge.
+  With the drawn copy the result is identical: 311 × 104.
+- **Foreign binding:** the last two letters of "High-Risk Transfer" carry
+  `Neutral01` (`#ffffff`) on a text range. Mapped to the same on-colour token.
+- **Token value:** Figma resolves `surface/error/default` to `#eb4f52`
+  (Error.500); this DS maps it to Error.600 `#bc3f42`. Not changed (Ruling A,
+  R102-6).
+
+### Accessibility
+
+No `role`, no live region, never focusable: two paragraphs read in order. A
+consumer inserting one in response to an event wraps it in its own
+`role="alert"` container.
+
+### Measured (headless Chromium, both themes)
+
+| | light | dark |
+|---|---|---|
+| root | 311 × 104, `rgb(188, 63, 66)` | same |
+| "Warning" | x 111.66, y 16, w 87.69, 600 20px/24px, white | same |
+| "High-Risk Transfer" | x 61.16, y 64, w 188.69 | same |
+| white on fill | **5.3463** | **5.3463** |
+
+Figma: frame 311 × 104, text frame x 61, y 16, w 189, h 72.
+
+---
+
 ## Blanket
 
 **Figma node:** 158:3308  
@@ -2301,6 +2363,39 @@ markup byte for byte: 27 render paths are pinned by sha256 in
 Field's floating label together. The rule here is that a control inside a
 `FormField` renders no second visible label. The case study never puts `Field`
 inside an `Input`.
+
+### Message line on a bare `Field` (Gate 102, v2.14.0)
+
+Outside a `FormField`, `Field` can carry its own message line (R102-1). Figma
+draws no message on the `Field` set (`39:1367`: 35 variants, none taller than
+58px), so the line follows the DS `Input` (`191:11583`), which does: its
+`Frame 441` stacks the Field and `<Error message>` with gap `Scale/100`.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `error` | `ReactNode` | — | Error line (`FieldMessage tone="error"`). Sets `aria-invalid="true"`; its id joins `aria-describedby`. Replaces `helper` while present. Does **not** add `mn-field--invalid`: pass `isInvalid` for the red border |
+| `helper` | `ReactNode` | — | Helper line (`FieldMessage tone="helper"`), linked the same way. Hidden while `error` shows |
+| `ariaDescribedBy` | `string` | — | Caller's description id(s), kept first in `aria-describedby` |
+| `inputMode` / `maxLength` / `autoComplete` | — | — | Passed to the `<input>` |
+
+`undefined`, `null`, `false` and `''` render no line (`isPresent`, shared
+with `FormField`). Inside a `FormField`, `error` and `helper` are ignored and
+`ariaDescribedBy` is kept first, before the wrapper's ids (R102-2). A compact
+field ignores all four message props.
+
+| part | token / value |
+|---|---|
+| wrapper `.mn-field-group` (only while a line shows) | flex column, `align-items: flex-start`, gap `--brand-scale-100` (4px), `width: min-content` (hugs the 240px box; a long line wraps under it) |
+| `.mn-field-group--fill` (with `sizing="fill"`) | `width: 100%`, `flex: 1 1 0`, the same as `.mn-field--fill` |
+| the box inside | unchanged; `flex: none` holds it at its content height on the column axis |
+| the line | `FieldMessage`, unchanged (see Field Message) |
+
+Measured in the showcase (headless Chromium, both themes): box 343 × 60
+(62 with `isInvalid`), line 4px below it, hugging its text (201.19px for
+"We couldn’t find this account."). Accessible name "Account Number",
+description = the line, `invalid` true for the error and false for the
+helper, read through the accessibility tree. Error glyph and text are
+FieldMessage's own figures.
 
 ## Select
 

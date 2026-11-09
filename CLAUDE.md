@@ -3017,6 +3017,165 @@ runs them.
   `attention`), not three; its render is at
   `SelectTransfer.formField.test.tsx:88-89`, inside the `it.each` at `:84`.
 
+## Gate 102 DS — a bare Field's message line, and an error Banner (v2.14.0)
+
+Built on `main` at `11349b8` (`v2.13.0`). Phase A prototyped every edit in a
+census copy (`D:\Claude\_handoffs\gate102-ds\census\proto`) and wrote
+`proto-final.diff`; the build applies it. Claude Code made no git writes.
+Release notes are in `CHANGELOG.md` v2.14.0, and the props and token rows in
+`docs/component-tokens.md` (Field "Message line on a bare `Field`", and
+Banner). The MVP's Flow 6 ("Enter recipient details", case study
+`1266:14387`) draws seven bare floating-label controls with no `FormField`,
+and its Account Number must show a refusal on its own row; its high-risk
+modal draws a solid red "Warning / High-Risk Transfer" block (`801:4359`).
+
+### 0 · Rulings
+
+| | ruling |
+|---|---|
+| Decision 38 = A | Delegated by Teku, 7 Nov 2026. The DS gains the field error line, in the same release as the banner, before the MVP form is built (Material's text-field anatomy; WCAG 3.3.1 / ARIA21) |
+| R102-1 | `Field` gains `error`, `helper` (a line below the box; `error` sets `aria-invalid` and replaces `helper`), a merged caller `aria-describedby`, and pass-through `inputMode`, `maxLength`, `autoComplete` |
+| R102-2 | Inside a `FormField` the wrapper owns the messages; a Field's own `error`/`helper` are ignored there, with no double wiring |
+| R102-3 | The line is the existing `FieldMessage`, unchanged. Its `id` pass-through already allowed it |
+| R102-4 | No default render changes. The guard compares against the v2.13.0 hashes, never undefined-vs-omitted in the new build |
+| R102-5 | `InlineMessage tone="error"` **if** its anatomy fits the drawn block; otherwise propose, recommend, prototype. It does not fit (§2): see R102-8 |
+| R102-6 | Token values untouched. Figma resolves `surface/error/default` to `#eb4f52`; the DS maps it to `#bc3f42`. A DS-round note |
+| R102-7 | v2.14.0, minor, hash-pinned on the Gate 97 model; one subject |
+| R102-8 (ruled by the review thread, 7 Nov 2026; overturnable) | The banner is a new component, `Banner` (`tone: 'error'`, `title`, `description`), not an `InlineMessage` tone. An `InlineMessage` tone would redraw Teku's block in a different anatomy |
+| R102-9 (ruled by the review thread, 7 Nov 2026; overturnable) | The undrawn bare-Field line copies the DS `Input`'s presentation: `FieldMessage`, `Scale/100` below the box. `error` does not repaint the box; the consumer passes `isInvalid`, as inside a `FormField` |
+| R102-10 (ruled by the review thread, 7 Nov 2026; overturnable) | The prop is `ariaDescribedBy` (Field's own `ariaLabel` convention). Caller ids first, then the Field's line, or the FormField's ids inside one |
+| R102-11 (ruled by the review thread, 7 Nov 2026; overturnable) | A compact Field ignores the message props (no input to describe) |
+| R102-12 (ruled by the review thread, 7 Nov 2026; overturnable) | Banner pads 16px on all sides; Figma draws 16 vertical and none horizontal, because its text never wraps |
+
+### 1 · Figma, read through the remote connector (2026-11-07)
+
+`whoami` → Teku Cheong; the local desktop MCP refused (ECONNREFUSED).
+
+- **DS `Field` set `39:1367`**: 35 variants, heights 58 / 44 only. No error,
+  helper or supporting-text axis or layer. The Invalid variant (`39:1719`)
+  holds only the box's children.
+- **DS `Input` `191:11583`**, Type=Default `58:2198`: `Label` 20 tall, then
+  `Frame 441` (gap 10 above it): `Field` 58, `<Error message>` at y 62,
+  `<Helper message>` at y 82. So 4px (`Scale/100`) between each. Bindings on
+  the variant include `icon/error/default` and `text/error/default` (both
+  `#eb4f52` in Figma).
+- **Case study `1266:14387`**: seven controls in a 343 column, Selects 54
+  tall and `Field`s 58 tall. Account Number (`I1266:14387;796:4899`) is a
+  `Field` Label=True, State=Filled, no icons. **No error or helper is drawn
+  anywhere in the flow**, so the bare-Field line is undrawn (R102-9).
+- **Case study `801:4359`** ("Frame 341", in Bottom Sheet `801:4352`): a raw
+  frame. `surface/error/default` fill, padding-y 16 and radius 8 both raw,
+  centred; one text node in `header/h6`, `text/on-color/heading`, two
+  paragraphs ("Warning", "High-Risk Transfer") with `Scale/600` paragraph
+  spacing; the last two letters carry a foreign `Neutral01`.
+- **`❖ System message` (`1201:16583`, the source of `InlineMessage`'s `ai`
+  tone) could not be read**: the remote connector refuses the set and its
+  variants ("invalid node selection"). Gate 73 recorded an `Error` sibling
+  variant; its bindings are unverified this gate. The `ai` instance
+  `I1266:14339;870:6776` did resolve, and its anatomy (glyph, left-aligned
+  `body/m-semibold` title and `body/sm` body, 8px padding) is `InlineMessage`'s.
+
+### 2 · Why the banner is not an `InlineMessage` tone
+
+| | `801:4359` (drawn) | `InlineMessage` |
+|---|---|---|
+| instance of | nothing (raw frame) | — (`ai` tone from `❖ System message`) |
+| glyph | none | leading 20px glyph (warning, ai) |
+| alignment | centred | start |
+| type | `header/h6` 20/24 on both lines | title `body/m-semibold` 16/24, body `body/sm` 14/20 |
+| structure | one statement, two paragraphs, 24px apart | title, body, actions |
+| padding | 16 vertical, 0 horizontal | 12 (framed), 8 (`ai`) |
+
+Five of six differ. A tone would redraw the block in `InlineMessage`'s
+anatomy, contradicting what Teku drew, and bending `InlineMessage` to the
+block would put `h6` on a `.type-body-m-semibold` element (the class-vs-style
+disagreement Gate 68 deferred). A small component reproduces the block
+exactly: 311 × 104, "High-Risk Transfer" at x 61.16, w 188.69, against
+Figma's 311 × 104, x 61, w 189.
+
+### 3 · How the line is built
+
+- **The wrapper exists only while a line shows.** With no line the Field
+  returns its box as the root, byte for byte as v2.13.0 (R102-4). With one it
+  returns `div.mn-field-group` holding the unchanged box and a `FieldMessage`.
+- **The line's id is `<input id>-<tone>`**, derived from the input's id, as
+  `FormField` derives `${base}-error`. No `useId` call is added, so no
+  generated id in any existing render moves.
+- **`isPresent`** (`undefined`, `null`, `false`, `''` render nothing) moved
+  unchanged from `FormField.tsx` into `FormFieldContext.ts`, so both
+  components share it.
+- **Width.** `.mn-field-group` is `width: min-content`, which is the 240px box
+  unless a single word of the line is wider, so a long line wraps under a
+  fixed box. With `sizing="fill"` the group takes `.mn-field--fill`'s exact
+  `width: 100%; flex: 1 1 0`. The box keeps its own `--fill`; its
+  `flex: 1 1 0` would sit on a column axis inside the group, so
+  `.mn-field-group > .mn-field { flex: none }` holds it at its content height.
+
+### 4 · Pins (R102-4)
+
+Two independent pins, both taken from the v2.13.0 census copy before the
+first edit, both deterministic across two control runs:
+
+| pin | existing | moved |
+|---|---|---|
+| static markup from `dist` (Gate 97 model): `formControlCases` Field 27 verbatim, every showcase render of the four components, FormField × type × messages, InlineMessage × tone × framed × body × actions, and `HeaderBg`, `Menu`, `SideNavigation` ×2, `RangeSlider` ×2 | **99** | **0** |
+| computed style, headless Chromium, light + dark, every element, 992 properties | **198** rows | **0** |
+| every `render()` in the existing suite (a census-only Testing Library shim records `document.body.innerHTML` after each render and rerender) | **908** renders in 75 files | **0**, 0 lost |
+
+New-prop cases, reported separately: 16 (markup 13, of which 11 moved and
+the 2 "ignored" cases did not; plus 3 Banner cases with no control).
+
+### 5 · Tests and proofs
+
+**1,048 → 1,163, 77 → 79 files.** Two new files, so no existing test file
+is edited and no `useId` counter in an existing file moves:
+
+- `Field.messages.test.tsx`, **104**: the R102-4 guard (1 case-list check +
+  27 cases × 3 kinds of "absent": all `undefined`, `''`, `null`/`false`,
+  each hashed against the **v2.13.0** pins), 15 for R102-1, 4 for R102-2, 3
+  CSS.
+- `Banner.test.tsx`, **11**.
+
+**43 mutations in the census copy** (`work\driver-g102.mjs`, Gate 97's
+driver adapted to a tree with no `.git`: restore from held bytes, and a
+whole-tree digest of `src` + `showcase` that must equal the start digest).
+Negative control first: a type-only cast, typechecked, ran, passed, **NO
+PROOF**. Then **41 PROOFs**, each `1 failed | N skipped` at the planned
+line, restored sha256-identical, then `1 passed`.
+
+- **M12 survived its target** (a dangling `aria-describedby` id passes axe)
+  and was killed by the whole file (M1 and M5 catch it). Not a finding.
+- **B10 survived the whole Banner file in run 1: FINDING.** An `aria-label`
+  on the role-less root passes axe here. Strengthened in the copy with
+  `carries no accessible name of its own`; in run 2 B10 is killed by the
+  whole file and **B10b** proves the new test.
+- **Run 1 read 26 WRONG LINE, all false.** vitest truncates a long code-frame
+  line with "…", so a planned literal near the end of the line is cut off.
+  Every one had failed at the planned line number. The driver now checks the
+  full source line at that number; run 2 is the record.
+
+### 6 · Findings, recorded and not fixed
+
+- **`Field` with a label renders 60px tall, Figma 58** (and 62 with
+  `isInvalid`). Pre-existing: the 1px border sits outside Figma's inside
+  stroke. Seen in the Flow 6 measurement; not this gate's.
+- **Error text in dark on `#262626` is 4.16:1** (Gate 62 §5, Gate 91). The
+  bare-Field line is the same `FieldMessage`.
+- **Figma's error variables resolve to `#eb4f52`** where the DS maps text and
+  surface error to `#bc3f42` (R102-6). White on `#eb4f52` would be 3.6378:1.
+- **`❖ System message` is unreadable through the remote connector** (§1).
+
+### 7 · Counts
+
+| | v2.13.0 | v2.14.0 |
+|---|---|---|
+| tests / files | 1,048 / 77 | **1,163 / 79** |
+| component folders / CSS files | 56 / 65 | **57 / 66** (66/66 registered) |
+| `style={` in non-test component `.tsx` | 14 in 9 | **14 in 9** |
+| `:hover` / `@media (hover: hover)` in component CSS | 50 / 42 | **50 / 42** |
+| `build:tokens` diff | — | **empty** |
+| `dist/index.js` / `dist/index.css` | 5,616,326 / 159,960 B | **5,617,345 / 160,552 B** (+1,019 / +592) |
+
 ## Known open items
 - **Heading font-size in source**: Figma composites wire `{fontSize.N}` (static), not a
   responsive token. Resolved at build time by mapping heading keys → responsive vars.

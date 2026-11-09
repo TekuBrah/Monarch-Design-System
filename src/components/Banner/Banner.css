@@ -1,0 +1,54 @@
+/* Banner — Gate 102 (proposed R102-8). Figma: case-study `Frame 341`
+   (801:4359), the "Warning / High-Risk Transfer" block in the high-risk modal
+   (Bottom Sheet 801:4352). Read with get_design_context + get_variable_defs on
+   801:4359 (2026-11-07):
+
+     frame   flex, items centred, justify centred, overflow clip,
+             padding-y 16 (RAW, unbound), radius 8 (RAW, unbound),
+             fill surface/error/default (bound)
+     text    header/h6 (bound), centred, colour text/on-color/heading (bound),
+             two paragraphs, paragraph spacing Scale/600 = 24 (bound)
+
+   Both raw values sit on the ramp: 16 = --brand-scale-400, 8 = --brand-scale-200
+   (border-radius/md elsewhere in the DS). The last two letters of
+   "High-Risk Transfer" carry a FOREIGN fill, `Neutral01` (#ffffff), on a text
+   range: a Figma defect, mapped to the same on-color heading token. */
+
+.mn-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Figma's paragraph spacing, Scale/600. A flex gap rather than a margin, so
+     a one-line banner carries no trailing space. */
+  gap: var(--brand-scale-600); /* 24px */
+  box-sizing: border-box;
+  min-width: 0;
+  /* Vertical: Figma's 16px. Horizontal: Figma has none, because its text is
+     auto-width and never wraps; code text can wrap, so the same 16px keeps a
+     wrapped line off the edge (Gate 102 REPORT §4, flagged). */
+  padding: var(--brand-scale-400); /* 16px */
+  border-radius: var(--brand-scale-200); /* 8px */
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.mn-banner__title,
+.mn-banner__description {
+  margin: 0;
+}
+
+/* ── Tone: error ──────────────────────────────────────────────────────────
+   surface/error/default -> --mapped-surface-error-default (--alias-error-600,
+   #bc3f42 in BOTH themes: hue fills are theme-invariant, so the pair cannot
+   drift). text/on-color/heading -> --mapped-text-on-color-heading (#ffffff in
+   both themes).
+
+   Figma's variable resolves surface/error/default to #eb4f52 (Error.500); this
+   DS maps it to Error.600. White on #bc3f42 measures 5.3463:1 (AA for this
+   20px semibold heading and for body text); white on Figma's #eb4f52 would be
+   3.6378:1. The value discrepancy is a DS-round note (R102-6); no token value
+   is touched here (Ruling A). */
+.mn-banner--error {
+  background: var(--mapped-surface-error-default);
+  color: var(--mapped-text-on-color-heading);
+}

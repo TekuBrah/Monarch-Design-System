@@ -2,6 +2,7 @@ import './styles/package.css'
 
 export * from './components/Avatar'
 export * from './components/Badge'
+export * from './components/Banner'
 export * from './components/Blanket'
 export * from './components/Breadcrumbs'
 export * from './components/Button'

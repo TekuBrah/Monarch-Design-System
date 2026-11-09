@@ -2,7 +2,7 @@ import { useId } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Label } from '../Label'
 import { FieldMessage } from '../FieldMessage'
-import { FormFieldContext } from './FormFieldContext'
+import { FormFieldContext, isPresent } from './FormFieldContext'
 import type { FormFieldContextValue } from './FormFieldContext'
 import './FormField.css'
 
@@ -25,8 +25,6 @@ export interface FormFieldProps {
    *  no visible label of its own (this wrapper's label replaces it). */
   children: ReactElement
 }
-
-const present = (node: ReactNode) => node !== undefined && node !== null && node !== false && node !== ''
 
 /* Figma `Input` (191:11583). A label, then a vertical frame (gap Scale/100)
    holding the control, then `<Error message>`, then `<Helper message>`.
@@ -53,8 +51,8 @@ export function FormField({ label, type, error, helper, children }: FormFieldPro
   const labelId = `${base}-label`
   const errorId = `${base}-error`
   const helperId = `${base}-helper`
-  const hasError = present(error)
-  const hasHelper = present(helper)
+  const hasError = isPresent(error)
+  const hasHelper = isPresent(helper)
   const ids = [hasError && errorId, hasHelper && helperId].filter(Boolean).join(' ')
 
   const context: FormFieldContextValue = {

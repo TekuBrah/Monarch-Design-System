@@ -3,6 +3,60 @@
 All notable changes to `@monarch/design-system`.
 
 ---
+## v2.14.0
+
+Gate 102 DS. Two additive capabilities that the MVP's Flow 6 ("Enter
+recipient details", case study `1266:14387`) needs before its form is built:
+a bare floating-label `Field` that carries its own accessible error or helper
+line, and a solid error banner for the high-risk modal. It is a minor
+release: new optional props, one new component, and no default render
+changes. Of the 99 pinned existing render paths the markup is identical in
+every one, and so is the computed style in all 198 light and dark rows; a
+second pin over every `render()` in the existing suite (908 renders in 75
+files) moved in none. The rulings, the Figma reads and the measurements are
+in CLAUDE.md's Gate 102 DS section.
+
+### Added
+
+- **`Field` `error` and `helper`** (R102-1). A message line below the box,
+  rendered with the existing `FieldMessage`, 4px (`--brand-scale-100`) below
+  it, as the DS `Input` (`191:11583`) draws it. The line's id joins the
+  input's `aria-describedby`, and `error` also sets `aria-invalid="true"`.
+  `error` replaces `helper` while present. `error` does not repaint the box:
+  pass `isInvalid` too for the red border, exactly as inside a `FormField`.
+  Inside a `FormField` both props are ignored, because the wrapper owns the
+  row's messages there (R102-2). A compact field ignores them.
+- **`Field` `ariaDescribedBy`, `inputMode`, `maxLength`, `autoComplete`**
+  (R102-1). The caller's description ids stay first in `aria-describedby`,
+  followed by the Field's own line (or the FormField's ids inside one). The
+  other three pass straight through to the `<input>`, for example
+  `inputMode="numeric"` on an account number.
+- **`Banner`** (R102-8, ruled by the review thread, 7 Nov 2026; overturnable), a new component: a solid hue block with a
+  short centred statement in `header/h6`, from the case study's high-risk
+  block (`801:4359`). One tone, `error`: `--mapped-surface-error-default` with
+  `--mapped-text-on-color-heading`, 5.3463:1 in both themes. Static content:
+  no role, no live region, never focusable. It is a component rather than an
+  `InlineMessage` tone because the drawn block shares none of that
+  component's anatomy (no glyph, centred text, heading type, one statement
+  over two paragraphs).
+- 115 tests: `Field.messages.test.tsx` (104) and `Banner.test.tsx` (11). The
+  suite goes from 1,048 to 1,163 tests, in 79 files.
+
+### Changed (internal)
+
+- `FormField`'s `present()` check moved, unchanged, to `FormFieldContext.ts`
+  as `isPresent`, so `FormField` and a bare `Field` share one definition of
+  "a message is shown". `FormFieldContext` stays out of the package barrel.
+
+### Unchanged
+
+- Every existing render of `Field` (and of `HeaderBg`, `Menu`,
+  `SideNavigation` and `RangeSlider`, which nest it), `FormField`,
+  `FieldMessage` and `InlineMessage`. No token value and no generated file
+  changed.
+
+---
+
 ## v2.13.0
 
 Gate 97 DS. Four additive changes that Flow 5 (Send Ethereum) needs: a

@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { ReactNode } from 'react'
 
 /* What FormField hands the ONE control inside it (R91D-7). Internal to the
    DS: the three controls that read it (Field, SelectTransfer,
@@ -22,3 +23,8 @@ export const FormFieldContext = createContext<FormFieldContextValue | null>(null
 export function useFormFieldContext(): FormFieldContextValue | null {
   return useContext(FormFieldContext)
 }
+
+/** Whether a message slot renders a line. Gate 102 lifted this out of
+ *  FormField.tsx unchanged, so FormField and a bare Field (R102-1) share one
+ *  definition: `undefined`, `null`, `false` and `''` render no line. */
+export const isPresent = (node: ReactNode) => node !== undefined && node !== null && node !== false && node !== ''

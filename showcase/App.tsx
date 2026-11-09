@@ -25,6 +25,7 @@ import { Toggle } from '@monarch/design-system'
 import { ProgressStepper } from '@monarch/design-system'
 import { Tag } from '@monarch/design-system'
 import { InlineMessage } from '@monarch/design-system'
+import { Banner } from '@monarch/design-system'
 import { IconObject } from '@monarch/design-system'
 import type { IconObjectColor, IconObjectSize } from '@monarch/design-system'
 import { Checkbox } from '@monarch/design-system'
@@ -1456,6 +1457,7 @@ const SIDEBAR_CATEGORIES: { name: string; items: SidebarSection[] }[] = [
     { slug: 'loader', label: 'Loader' },
     { slug: 'toast', label: 'Toast' },
     { slug: 'inline-message', label: 'Inline Message' },
+    { slug: 'banner', label: 'Banner' },
     { slug: 'progress-bar', label: 'Progress Bar' },
     { slug: 'progress-ring', label: 'Progress Ring' },
     { slug: 'progress-stepper', label: 'Progress Stepper' },
@@ -2145,6 +2147,17 @@ export default function App() {
                   <Field appearance="subtle" placeholder="Placeholder" ariaLabel="Subtle" leadingIcon={<Icon name="add" size="m" />} trailingIcon={<Icon name="add" size="m" />} />
                   <Field isCompact ariaLabel="Compact add" leadingIcon={<Icon name="add" size="m" />} />
                   <Field isCompact previewState="focus" ariaLabel="Compact focus" leadingIcon={<Icon name="add" size="m" />} />
+                </div>
+              </div>
+              <div>
+                <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>Message line on a bare floating-label field — error · helper (v2.14.0)</div>
+                <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                  <div id="field-message-demo-error" style={{ width: '343px' }}>
+                    <Field sizing="fill" label="Account Number" defaultValue="6451352078" inputMode="numeric" maxLength={16} autoComplete="off" isInvalid error="We couldn’t find this account." />
+                  </div>
+                  <div id="field-message-demo-helper" style={{ width: '343px' }}>
+                    <Field sizing="fill" label="Account Number" inputMode="numeric" maxLength={16} autoComplete="off" helper="The 10–16 digits on your statement" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -2842,6 +2855,18 @@ export default function App() {
             >
               RM69/month potential savings.
             </InlineMessage>
+          </div>
+        </Section>
+      )}
+
+      {tab === 'components' && <hr style={HR} />}
+
+      {/* ── Banner (v2.14.0, Gate 102) ──────────────────────────────── */}
+      {tab === 'components' && (
+        <Section id="banner" title="Banner" description="A solid hue block with a short, centred statement in heading type. Figma: the case-study high-risk modal's Frame 341 (801:4359). Tone: error. Static content: no role, no live region, never focusable.">
+          <div id="banner-demo" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '311px' }}>
+            <Banner tone="error" title="Warning" description="High-Risk Transfer" />
+            <Banner tone="error" title="High-Risk Transfer" />
           </div>
         </Section>
       )}

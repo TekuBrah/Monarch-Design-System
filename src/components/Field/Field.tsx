@@ -1,5 +1,6 @@
 import React, { useId } from 'react'
-import { useFormFieldContext } from '../FormField/FormFieldContext'
+import { useFormFieldContext, isPresent } from '../FormField/FormFieldContext'
+import { FieldMessage } from '../FieldMessage'
 import './Field.css'
 
 export type FieldAppearance = 'standard' | 'subtle'
@@ -35,6 +36,33 @@ export interface FieldProps {
    *  `.mn-field--compact { width: auto }` is declared AFTER `--fill` at equal
    *  specificity, so `isCompact sizing="fill"` stays square. See Field.css. */
   sizing?: 'fixed' | 'fill'
+  /** Gate 102 (R102-1). An error line rendered below the box with
+   *  `FieldMessage tone="error"`. While present it sets `aria-invalid="true"`
+   *  on the input and adds the line's id to `aria-describedby`. It REPLACES
+   *  `helper` (one line at a time, the Material convention).
+   *
+   *  It does not repaint the box: pass `isInvalid` as well for the red border,
+   *  exactly as inside a `FormField` (the DS `Input` draws its error line beside
+   *  a Field at `Is Invalid=False`).
+   *
+   *  IGNORED INSIDE A `FormField` (R102-2): the wrapper owns the row's messages
+   *  there, so the Field renders neither line and wires only the wrapper's ids.
+   *  Ignored by `isCompact`, which has no input to describe. */
+  error?: React.ReactNode
+  /** Gate 102 (R102-1). A neutral line below the box (`FieldMessage
+   *  tone="helper"`), linked through `aria-describedby`. Hidden while `error`
+   *  is present. Ignored inside a `FormField` and by `isCompact`. */
+  helper?: React.ReactNode
+  /** Gate 102 (R102-1). The id(s) of description(s) the caller renders
+   *  elsewhere. Kept FIRST in the input's `aria-describedby`, followed by the
+   *  Field's own message line, or by the FormField's message ids inside one. */
+  ariaDescribedBy?: string
+  /** Passed to the `<input>`, e.g. `'numeric'` for an account number. */
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode']
+  /** Passed to the `<input>`. */
+  maxLength?: number
+  /** Passed to the `<input>`. */
+  autoComplete?: string
 }
 
 export function Field({
@@ -56,6 +84,12 @@ export function Field({
   ariaLabel,
   previewState,
   sizing = 'fixed',
+  error,
+  helper,
+  ariaDescribedBy,
+  inputMode,
+  maxLength,
+  autoComplete,
 }: FieldProps) {
   const autoId = useId()
   const inputId = id ?? autoId
@@ -67,6 +101,14 @@ export function Field({
   // ignores it.
   const formField = useFormFieldContext()
   const showLabel = !!label && !formField
+
+  // Gate 102 (R102-1, R102-2): the Field's OWN message line, only outside a
+  // FormField. One line at a time; the error replaces the helper. Its id is
+  // derived from the input's id, so no hook is added and no generated id moves.
+  // The compact branch below returns before any of this is used.
+  const ownTone = formField ? undefined : isPresent(error) ? 'error' : isPresent(helper) ? 'helper' : undefined
+  const ownMessageId = ownTone && `${inputId}-${ownTone}`
+  const describedBy = [ariaDescribedBy, formField ? formField.describedBy : ownMessageId].filter(Boolean).join(' ') || undefined
 
   const className = [
     'mn-field',
@@ -99,7 +141,7 @@ export function Field({
     )
   }
 
-  return (
+  const box = (
     <div className={className} data-preview={previewState}>
       <div className="mn-field__main">
         {leadingIcon && <span className="mn-field__icon">{leadingIcon}</span>}
@@ -121,15 +163,32 @@ export function Field({
             disabled={isDisabled}
             required={isRequired}
             aria-required={isRequired || undefined}
-            aria-invalid={isInvalid || formField?.hasError || undefined}
+            aria-invalid={isInvalid || formField?.hasError || ownTone === 'error' || undefined}
             aria-label={label || formField ? undefined : ariaLabel}
             aria-labelledby={formField?.labelId}
-            aria-describedby={formField?.describedBy}
+            aria-describedby={describedBy}
+            inputMode={inputMode}
+            maxLength={maxLength}
+            autoComplete={autoComplete}
             onChange={e => onChange?.(e.target.value)}
           />
         </div>
       </div>
       {trailingIcon && <span className="mn-field__icon">{trailingIcon}</span>}
+    </div>
+  )
+
+  // No message line: the box alone, exactly as v2.13.0 rendered it (R102-4).
+  if (!ownTone) return box
+
+  // The wrapper exists only while a line shows. It is the DS `Input`'s
+  // `Frame 441` without the label: the box, then the line, gap Scale/100.
+  return (
+    <div className={['mn-field-group', sizing === 'fill' && 'mn-field-group--fill'].filter(Boolean).join(' ')}>
+      {box}
+      <FieldMessage tone={ownTone} id={ownMessageId}>
+        {ownTone === 'error' ? error : helper}
+      </FieldMessage>
     </div>
   )
 }
