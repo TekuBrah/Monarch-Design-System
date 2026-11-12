@@ -738,7 +738,20 @@ A sized, colour-inheriting wrapper around a single Material Round SVG. Renders `
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `name` | `IconName` | — | Required. Key of the bundled icon registry |
-| `size` | `IconSize` | `'m'` | `'xs'` \| `'s'` \| `'m'` \| `'l'` \| `'xl'` |
+| `size` | `IconSize` | `'m'` | `'xs'` \| `'s'` \| `'m'` \| `'l'` \| `'xl'` \| `'xxxl'` |
+
+### `xxxl` — 56px (added v2.15.0, Gate 104)
+
+`xxxl` maps to `ElementWrapper`'s existing `xxxl` (`--brand-scale-1200`),
+Figma's `<element>` `Size=XXXL 56` (`178:6041`). Its first consumer is the
+MVP's high-risk transfer alert: `warning` at 56, bound to
+`icon/error/default` (`casestudy_02` `801:4357`, `801:4531`). Icon has no
+colour prop; the glyph takes `--mapped-icon-error-default` from its
+parent's `color`. `Size=XXL 40` is not exposed: no drawn Icon uses it.
+
+| size | px | `ElementWrapper` | token |
+|---|---|---|---|
+| `xxxl` | 56 | `xxxl` | `--brand-scale-1200` |
 
 ### `storefront` (added v2.1.0, Gate 45 — closes gap G16)
 
@@ -944,7 +957,7 @@ A circular identity element with a three-state fallback chain: photo → initial
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `size` | `AvatarSize` | `'m'` | `'s'` \| `'m'` \| `'l'` |
+| `size` | `AvatarSize` | `'m'` | `'s'` \| `'m'` \| `'l'` \| `'xl'` |
 | `src` | `string` | — | Image URL. When present, renders full-bleed photo (highest priority) |
 | `name` | `string` | — | Full name. Derives initials if `initials` not provided (`"Margaret Green"` → `"MG"`) |
 | `initials` | `string` | — | Explicit abbreviation, overrides `name`-derived initials |
@@ -961,6 +974,7 @@ A circular identity element with a three-state fallback chain: photo → initial
 | `s` | 24px | `--brand-scale-600` |
 | `m` | 32px | `--brand-scale-800` |
 | `l` | 40px | `--brand-scale-1000` |
+| `xl` | 56px | `--brand-scale-1200` |
 
 ### Shape
 
@@ -981,12 +995,33 @@ A circular identity element with a three-state fallback chain: photo → initial
 | `s` | `.type-body-caption-semibold` | 12px | 600 |
 | `m` | `.type-body-sm-semibold` | 14px | 600 |
 | `l` | `.type-body-m-semibold` | 16px | 600 |
+| `xl` | `.type-body-lg-semibold` | 20px | 600 |
 
 ### Nested instances
 
 - **photo**: raw `<img>` with `object-fit: cover` — no sub-component dependency
 - **initials**: no sub-components
 - **placeholder**: `<Icon name="person" size={size} />` — depends on Icon component
+
+### `xl` — 56px (added v2.15.0, Gate 104)
+
+**Not drawn as an Avatar variant.** Figma's Avatar sets stop at
+`Size=L 40`. The high-risk alert scales the `Size=L 40` placeholder
+(`102:3010`) into the `<element>` `Size=XXXL 56` slot (`casestudy_02`
+`801:4611`), with `L 40`'s own bindings. So `xl` continues the s / m / l
+scale, and two inner values are proposed (R104-3, R104-4):
+
+| part | value | why |
+|---|---|---|
+| placeholder glyph | `Icon size="xl"`, 32px | Avatar passes its size key to Icon, as every size does (l 40 → Icon l 24, 60%). 32 is 57%; strict proportion (33.6) is off the ramp |
+| initials | `.type-body-lg-semibold`, 20px / 600 | the body scale's next semibold step after l's 16px |
+| surfaces, border | unchanged per kind | the same tokens as every size |
+
+Pre-existing divergences, not changed: Figma's placeholder is an image-fill
+head-and-shoulders silhouette with a `border/subtlest/default` binding; the
+code draws Material `person` with no border, at every size. Figma's initials
+`L 40` also binds `surface/primary/default-subtle` = `#ffffff00`
+(transparent), where the code renders white in light and black in dark.
 
 ### Known Figma gaps / inferences
 
@@ -2076,7 +2111,7 @@ A leaf hyperlink component — renders a real `<a>` tag. Built as a dependency f
 | `href` | `string` | `'#'` | |
 | `appearance` | `'default' \| 'subtle' \| 'inverse'` | `'default'` | |
 | `size` | `'s' \| 'm'` | `'s'` | See size-inversion note below |
-| `weight` | `'regular' \| 'semibold'` | `'regular'` | Only differs at `size='s'` — added v1.4.0 |
+| `weight` | `'regular' \| 'semibold'` | `'regular'` | 600 at either size: `s` 14px, `m` 12px (since v2.15.0). Added v1.4.0 |
 | `hasVisited` | `boolean` | `false` | Only meaningful for `default`/`subtle`; `inverse` has no visited variants in source |
 | `isCurrent` | `boolean` | `false` | Forces underline without a color/interaction change — sets `aria-current="page"`. Added for Breadcrumbs' terminal item. |
 | `iconBefore` / `iconAfter` | `React.ReactNode` | `<Icon name="open_in_new" size="s" />` for both | Pass `null` to render no icon |
@@ -2119,11 +2154,23 @@ Icons inherit color via `currentColor` from the label — no separate icon-color
 | size | `weight="regular"` | `weight="semibold"` |
 |---|---|---|
 | `s` | `.type-body-sm` (400 / 14px) | `.type-body-sm-semibold` (600 / 14px) |
-| `m` | `.type-body-caption` (400 / 12px) | `.type-body-caption` — **weight-invariant** |
+| `m` | `.type-body-caption` (400 / 12px) | `.type-body-caption-semibold` (600 / 12px) — source `895:8555`, Gate 104 |
 
 `weight` exists because Figma's section-header "See all" binds the `body/sm-semibold` composite (600 / 14 / 20) and the component had no route to weight 600 — `size='s'` produced weight 400 only. Verified on three separate `❖ Link` instances in `casestudy_02` (`1307:19423`, `1344:9703`, `1344:9793`), all binding `body/sm-semibold` + `text/primary/default` `#046eff`. Real callers: `SectionHeader.tsx` in the MVP, reached from four "See all" headers.
 
 **`m` is weight-invariant BY SOURCE, not by omission.** Figma models the 12px link only as `body/caption` (400 / 12 / 16) — node `1344:9986`, the System-message inline link, which also binds `text/primary/on-color` white. There is no semibold caption link to map, so inventing one would be fabricating source.
+
+> **Correction (Gate 104, v2.15.0, 2026-11-11): this paragraph is now
+> historical.** A semibold caption link IS drawn: the high-risk alert's
+> explainer link (`casestudy_02` `895:8555`, a raw text node) binds
+> `body/caption-semibold` (12px / 600) + `text/primary/default`. R104-5 (= L1)
+> therefore filled the cell: `size="m"` + `weight="semibold"` renders
+> `.type-body-caption-semibold`, an explicit exception to the additive rule for
+> that one path (no component in this repo passed it). The `m` row of the
+> matrix above and the `weight` row of the props table are updated. The
+> "belongs in a major release" note under "`LinkSize` naming quirk" referred to
+> filling this column; that was ruled otherwise. The `s` / `m` naming
+> inversion itself is untouched and still parked for a major release.
 
 `Link.css` declares **no `font-weight` of its own** — the typography class swap is the only mechanism.
 

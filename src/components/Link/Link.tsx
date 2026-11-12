@@ -13,14 +13,18 @@ const DEFAULT_ICON = <Icon name="open_in_new" size="s" />
    body/sm-semibold composite (600/14) — verified on casestudy_02 nodes
    1307:19423, 1344:9703 and 1344:9793 — while the plain 14px link is
    body/sm (400/14).
-   `m` is weight-invariant BY SOURCE, not by omission: Figma models the 12px
-   link only as body/caption (400/12), verified on node 1344:9986. There is no
-   semibold caption link to map, so both weights resolve to the same class.
+   `m` + regular is body/caption (400/12), verified on node 1344:9986.
+   `m` + semibold is body/caption-semibold (600/12): Gate 104. Until v2.14.0
+   `m` was weight-invariant because no semibold caption link was drawn. The
+   high-risk alert's explainer link now draws one (casestudy_02 895:8555,
+   body/caption-semibold + text/primary/default, as a raw text node beside a
+   hidden ❖ Link instance), so the column is filled. The DS Link set (73:128)
+   itself still draws Size=S and Size=M with no weight axis.
    Note `s` (14px) renders LARGER than `m` (12px) — a naming inversion in the
    source that is preserved deliberately; the mapping itself is correct. */
 const TYPE_CLASS: Record<LinkSize, Record<LinkWeight, string>> = {
   s: { regular: 'type-body-sm', semibold: 'type-body-sm-semibold' },
-  m: { regular: 'type-body-caption', semibold: 'type-body-caption' },
+  m: { regular: 'type-body-caption', semibold: 'type-body-caption-semibold' },
 }
 
 export interface LinkProps {
@@ -28,7 +32,7 @@ export interface LinkProps {
   href?: string
   appearance?: LinkAppearance
   size?: LinkSize
-  /** `semibold` only differs at size `s` — see TYPE_CLASS. */
+  /** 600 at either size: `s` 14px, `m` 12px (since v2.15.0) — see TYPE_CLASS. */
   weight?: LinkWeight
   hasVisited?: boolean
   isCurrent?: boolean

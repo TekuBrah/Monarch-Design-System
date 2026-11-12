@@ -3,6 +3,63 @@
 All notable changes to `@monarch/design-system`.
 
 ---
+## v2.15.0
+
+Gate 104 DS. The three things the MVP's high-risk transfer alert draws and the
+DS could not paint (Decision 39 = D: fix them in the DS first). It is a minor
+release: one new `IconSize` value, one new `AvatarSize` value, and one existing
+`Link` path filled in by an explicit ruling (R104-5 = L1). Of the 680 pinned
+existing render paths the markup is identical in all but the 16 `m` +
+`semibold` paths, and so is the computed style in all but their 32 rows;
+Gate 102's 99 markup / 198 computed pins and a pin over every `render()` in
+the existing suite (934 renders in 77 files) moved in none, bar the 3 renders
+that belong to the 2 updated `Link` tests. The rulings, the Figma reads and the
+measurements are in CLAUDE.md's Gate 104 DS section.
+
+### Added
+
+- **`Icon` `size="xxxl"`, 56px** (R104-1). Figma draws it: the `<element>`
+  set's `Size=XXXL 56` (`178:6041`), which the alert's warning glyph uses
+  (`801:4357`, `801:4531`). It maps to `ElementWrapper`'s existing `xxxl`
+  (`--brand-scale-1200`), so `ElementWrapper` does not change. Every registry
+  glyph renders at 56 exactly as at 24, bar the wrapper's modifier class.
+  The colour is still inherited: the alert sets
+  `color: var(--mapped-icon-error-default)` on the glyph's parent.
+  `Size=XXL 40` is not exposed: no drawn Icon uses it.
+- **`Avatar` `size="xl"`, 56px** (R104-2 to R104-4), for the photo, initials
+  and placeholder kinds. Figma has no Avatar variant at 56; the alert scales
+  `Size=L 40` (`102:3010`) into the `<element>` 56 slot (`801:4611`). The step
+  is therefore proposed, not drawn: `--brand-scale-1200`; the placeholder
+  glyph is `Icon` `xl` (32px), passed through by size key as every size is;
+  initials use `type-body-lg-semibold` (20px / 600).
+- 50 tests: `Icon.xxxl.test.tsx` (14), `Avatar.xl.test.tsx` (26) and
+  `Link.captionSemibold.test.tsx` (10). The suite goes from 1,163 to 1,213
+  tests, in 82 files.
+
+### Changed
+
+- **`Link` `size="m"` + `weight="semibold"` now renders
+  `type-body-caption-semibold` (12px / 600)** (R104-5, ruled as an explicit
+  exception to the additive rule). Until v2.14.0 the combination was a
+  documented no-op that rendered `type-body-caption` (400), because no
+  semibold caption link was drawn; the alert's explainer link draws one
+  (`895:8555`). Only callers that pass both `size="m"` and
+  `weight="semibold"` see a change; no component in this repo does. Two
+  existing `Link` tests were updated to the new mapping, and
+  `Link.captionSemibold.test.tsx` adds 10. The suite is 1,213 tests in 82
+  files.
+
+### Unchanged
+
+- Every existing render of `Icon` and `Avatar`, every `Link` render except
+  `size="m"` + `weight="semibold"`, and the composites that nest `Avatar` or
+  `Link` (`HeaderBg`, `MenuItem`, `SideNavigation`, `ListItem`,
+  `SelectWalletAccount`, `Breadcrumbs`, `HeaderDefault`: none renders that
+  combination). `ElementWrapper` is untouched. No token value and no generated
+  file changed.
+
+---
+
 ## v2.14.0
 
 Gate 102 DS. Two additive capabilities that the MVP's Flow 6 ("Enter

@@ -3,7 +3,7 @@ import type { ElementWrapperSize } from '../ElementWrapper'
 import { ICONS } from './icons'
 
 export type IconName = keyof typeof ICONS
-export type IconSize = 'xs' | 's' | 'm' | 'l' | 'xl'
+export type IconSize = 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxxl'
 
 export interface IconProps {
   name: IconName
@@ -19,6 +19,11 @@ const SIZE_MAP: Record<IconSize, ElementWrapperSize> = {
   // (Figma has it too: <element> variant `Size=XL 32`, node 49:10056).
   // Required by the AI FAB, whose interior glyph is 32x32 — unreachable at 'l'.
   xl: 'xl',
+  // 56px --brand-scale-1200 (Gate 104). Figma draws it: <element> variant
+  // `Size=XXXL 56`, node 178:6041. The high-risk transfer alert's warning
+  // glyph uses it (casestudy_02 801:4357, 801:4531). The name is Figma's and
+  // ElementWrapper's. `Size=XXL 40` is not exposed: no drawn Icon uses it.
+  xxxl: 'xxxl',
 }
 
 export function Icon({ name, size = 'm' }: IconProps) {

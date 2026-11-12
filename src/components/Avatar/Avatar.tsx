@@ -1,7 +1,7 @@
 import './Avatar.css'
 import { Icon } from '../Icon'
 
-export type AvatarSize = 's' | 'm' | 'l'
+export type AvatarSize = 's' | 'm' | 'l' | 'xl'
 
 export interface AvatarProps {
   size?: AvatarSize
@@ -15,6 +15,11 @@ const TYPE_CLASS: Record<AvatarSize, string> = {
   s: 'type-body-caption-semibold',
   m: 'type-body-sm-semibold',
   l: 'type-body-m-semibold',
+  // 56px (Gate 104). Figma has no Avatar variant at 56: the high-risk alert
+  // scales `Size=L 40` into <element> `Size=XXXL 56` (casestudy_02 801:4611).
+  // So this step is proposed, not drawn: 20px semibold, the body scale's next
+  // semibold step after l's 16px.
+  xl: 'type-body-lg-semibold',
 }
 
 function deriveInitials(name: string): string {

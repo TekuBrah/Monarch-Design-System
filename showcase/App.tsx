@@ -1965,7 +1965,7 @@ export default function App() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <div>
                 <div style={{ fontFamily: 'monospace', fontSize: '0.75rem', marginBottom: '0.5rem', color: 'var(--mapped-text-subtle-default)' }}>
-                  weight (v1.4.0) — semibold only differs at size=s; size=m is weight-invariant by Figma source
+                  weight (v1.4.0) — semibold at size=s; size=m semibold (12px / 600) since v2.15.0, for the high-risk alert
                 </div>
                 <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
                   <Link label="s / regular" size="s" iconBefore={null} iconAfter={null} />
@@ -3269,12 +3269,12 @@ export default function App() {
       {tab === 'components' && (
         <>
           {/* Avatar */}
-          <Section id="avatar" title="Avatar" description="3 states (photo / initials / placeholder) × 3 sizes — tokens only">
+          <Section id="avatar" title="Avatar" description="3 states (photo / initials / placeholder) × 4 sizes — tokens only — xl (56px) added v2.15.0 for the high-risk alert">
 
-            {(['l', 'm', 's'] as AvatarSize[]).map(size => (
+            {(['xl', 'l', 'm', 's'] as AvatarSize[]).map(size => (
               <div key={size} style={{ marginBottom: '2rem' }}>
                 <p style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>
-                  Size {size.toUpperCase()} — {size === 'l' ? '40px' : size === 'm' ? '32px' : '24px'}
+                  Size {size.toUpperCase()} — {size === 'xl' ? '56px' : size === 'l' ? '40px' : size === 'm' ? '32px' : '24px'}
                 </p>
                 <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem' }}>
@@ -4042,7 +4042,7 @@ export default function App() {
               </div>
             )
             return (
-              <Section id="icon" title="Icon" description="111 icons (73 Material Round + 38 Custom) — sized via --brand-scale-* (xs/s/m/l/xl) — inherits currentColor">
+              <Section id="icon" title="Icon" description="111 icons (73 Material Round + 38 Custom) — sized via --brand-scale-* (xs/s/m/l/xl/xxxl) — inherits currentColor">
 
                 {/* v1.4.0: the brand mark + the 32px size step it needs */}
                 <div style={{ marginBottom: '1.75rem' }}>
@@ -4061,6 +4061,23 @@ export default function App() {
                         <Icon name="logo_monarch" size="xl" />
                       </IconObject>
                       <span style={{ fontSize: '0.6rem', fontFamily: 'monospace', color: 'var(--mapped-text-subtlest-subtlest)' }}>AI FAB</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* v2.15.0 (Gate 104): the 56px step, Figma's <element> Size=XXXL 56 */}
+                <div style={{ marginBottom: '1.75rem' }}>
+                  <p style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>
+                    v2.15.0 — size xxxl (56px) · the high-risk alert's warning glyph
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'flex-end' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', color: 'var(--mapped-icon-default-default)' }}>
+                      <Icon name="logo_monarch" size="xxxl" />
+                      <span style={{ fontSize: '0.6rem', fontFamily: 'monospace', color: 'var(--mapped-text-subtlest-subtlest)' }}>xxxl</span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', color: 'var(--mapped-icon-error-default)' }}>
+                      <Icon name="warning" size="xxxl" />
+                      <span style={{ fontSize: '0.6rem', fontFamily: 'monospace', color: 'var(--mapped-text-subtlest-subtlest)' }}>warning · icon/error</span>
                     </div>
                   </div>
                 </div>

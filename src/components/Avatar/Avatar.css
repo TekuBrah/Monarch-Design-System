@@ -19,6 +19,14 @@
   width: var(--brand-scale-1000); /* 40px */
   height: var(--brand-scale-1000);
 }
+/* Gate 104: 56px. No Figma Avatar variant exists at 56; the high-risk alert
+   scales Size=L 40 into the <element> Size=XXXL 56 slot (casestudy_02
+   801:4611). The placeholder glyph is Icon size xl (32px), passed through
+   by key like every other size. */
+.mn-avatar--xl {
+  width: var(--brand-scale-1200); /* 56px */
+  height: var(--brand-scale-1200);
+}
 
 .mn-avatar--photo img {
   width: 100%;

@@ -3176,6 +3176,99 @@ line, restored sha256-identical, then `1 passed`.
 | `build:tokens` diff | — | **empty** |
 | `dist/index.js` / `dist/index.css` | 5,616,326 / 159,960 B | **5,617,345 / 160,552 B** (+1,019 / +592) |
 
+## Gate 104 DS — Icon 56, Avatar 56, Link 12/600 for the high-risk alert (v2.15.0)
+
+Built on `main` at `723b02f` (`v2.14.0`). Phase A prototyped every edit in a
+census copy (`D:\Claude\_handoffs\gate104-ds\census\proto`, and `proto-link`
+for the `Link` change) and wrote `proto-final.diff` and `proto-link-L1.diff`;
+the build applies both, in that order. Claude Code made no git writes. Release
+notes are in `CHANGELOG.md` v2.15.0, the props and token rows in
+`docs/component-tokens.md` (Icon "`xxxl`", Avatar "`xl`", Link "Weight").
+
+### 0 · Rulings
+
+| | ruling |
+|---|---|
+| Decision 39 = D | Delegated by Teku, 11 Nov 2026. The sizes the MVP's high-risk alert draws are added in the DS first, so its baselines are minted once (R96-6; Gate 101 → DS Gate 102 precedent) |
+| R104-1 | `IconSize` gains `'xxxl'` → `ElementWrapper` `xxxl` (56px, `--brand-scale-1200`). Drawn: `<element>` `Size=XXXL 56`, `178:6041`. `xxl` (40) is not exposed |
+| R104-2 | `AvatarSize` gains `'xl'` (56px). Undrawn as an Avatar variant: the alert scales `Size=L 40` (`102:3010`) into the `<element>` 56 slot (`801:4611`) |
+| R104-3 | Placeholder glyph at `xl` = `Icon` `xl` (32px), the existing size-key pass-through |
+| R104-4 | Initials at `xl` = `type-body-lg-semibold` (20px / 600) |
+| R104-5 | **L1** (ruled by the review thread, 11 Nov 2026): `Link` `m` + `semibold` → `type-body-caption-semibold`. An explicit exception to R91D-8 / R93D-10, for the 16 `m` + `semibold` render paths only. Reason: the path was a documented no-op; no component in this repo passes it, and the MVP passes no size="m" + weight="semibold" Link (checked 12 Nov): its only weighted Link is SectionHeader's size="s" + weight="semibold", which L1 does not change; filling the existing `weight` axis is the smallest honest API, and the alternatives either leave a drawn divergence (L3) or wait on an unscheduled major (L2). The two existing `Link` test edits are accepted (the R101-12 precedent) |
+
+### 1 · Figma — do not re-derive
+
+- **Icon size lives on `<element>`** (`46:920`: XXXL 56, XXL 40, XL 32, L 24,
+  M 20, S 16, Xs 12), which `ElementWrapper` implements by the same names.
+  The alert's glyph is `<element>` XXXL holding `warning`, bound to
+  `icon/error/default` (`801:4357`, `801:4531`).
+- **The 56 avatar is not an Avatar variant.** It is an `Avatar` instance whose
+  `Frame 1` is `102:3010`'s child, scaled into `<element>` XXXL (`801:4611`).
+  The Avatar sets (`103:3084` placeholder, `103:3094` initials) stop at L 40.
+  The placeholder `S` variant is named `Size=S 20` but drawn 24 × 24.
+- **The 12 / 600 link is a raw text node** (`895:8555`,
+  `body/caption-semibold` + `text/primary/default`) beside a hidden `❖ Link`
+  (`895:8523`). The DS Link set (`73:128`) has `Size` S/M and no weight axis in
+  Figma. **The code's `Link` already had one** (`weight`, v1.4.0), with
+  `size="m"` + `weight="semibold"` pinned to the 400 caption, so the gap was a
+  pinned no-op and not a missing size.
+- **`895:8601`** (Education card) is `body/caption` subtle text, not a link.
+
+### 2 · Pins
+
+Taken on the v2.14.0 control copy before the first edit, and re-run on the
+prototypes. Existing paths: **0 moved outside the 16 `m` + `semibold` markup
+paths (32 computed rows)**, which are exactly the paths R104-5 changes.
+
+| pin | existing |
+|---|---|
+| Gate 104 markup (`pin-cases-g104.mjs`): every icon name × 5 sizes, Avatar 4 sizes × 9 kinds, 11 composites, the Link matrix | 680 |
+| Gate 104 computed, light + dark, 992 properties | 1,360 rows |
+| Gate 102 markup / computed, re-derived on v2.14.0 | 99 / 198 |
+| every `render()` in the suite | 934 in 77 files |
+
+Gate 102's "908 renders" is the v2.13.0 count. On v2.14.0 it is 934. With R104-5
+applied, 3 of those renders are "lost" and none moved: they are the renders of
+the 2 `Link` tests that were renamed or edited.
+
+### 3 · Measured (headless Chromium, DPR 1, both themes)
+
+- `warning` at `xxxl` in `--mapped-icon-error-default` is 56 × 56, fill
+  `#eb4f52` light / `#bc3f42` dark.
+- Avatar `xl` placeholder is 56 × 56, glyph 32 × 32 centred at (12, 12).
+- Avatar `xl` photo is 56 × 56.
+- Avatar `xl` initials: label 20px / 600. The box is 58 × 58, because the 1px
+  border sits outside the content box. That is pre-existing at every size
+  (`l` initials = 42) and not this gate's concern.
+
+### 4 · Findings, recorded and not fixed (for the DS round)
+
+- **The placeholder silhouette differs from Figma at every size.** Figma's is
+  an image-fill head-and-shoulders with a `border/subtlest/default` binding;
+  the code draws Material `person` with no border.
+- **The initials avatar's border is outside its box** (size + 2px).
+- **Figma's initials `L 40` binds `surface/primary/default-subtle` =
+  `#ffffff00` (transparent)**, where the code renders that surface as white in
+  light and black in dark. Pre-existing; contrast and token values are out of
+  scope here (Ruling A).
+- **`Size=XXL 40` exists in Figma's `<element>`** and is not exposed by
+  `Icon`.
+
+### 5 · Counts
+
+| | v2.14.0 | v2.15.0 |
+|---|---|---|
+| tests / files | 1,163 / 79 | **1,213 / 82** |
+| component folders / CSS files | 57 / 66 | **57 / 66** (66/66 registered) |
+| `build:tokens` diff | — | **empty** |
+| `dist/index.js` / `dist/index.css` | 5,617,345 / 160,552 B | **5,617,975 / 160,628 B** (+630 / +76) |
+
+**Mutations:** a negative control (NO PROOF) and 20 mutations, all PROOF, on
+the Icon and Avatar prototype: one per new size-map entry, per Avatar kind at
+56, per new assertion, plus four proving the Icon and Avatar defaults and an
+existing size of each are unchanged. The `Link` copy added its own negative
+control (NO PROOF) and 9 PROOFs. No mutation survived its target.
+
 ## Known open items
 - **Heading font-size in source**: Figma composites wire `{fontSize.N}` (static), not a
   responsive token. Resolved at build time by mapping heading keys → responsive vars.
