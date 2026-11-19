@@ -3,7 +3,7 @@ import type { ElementWrapperSize } from '../ElementWrapper'
 import { ICONS } from './icons'
 
 export type IconName = keyof typeof ICONS
-export type IconSize = 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxxl'
+export type IconSize = 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl' | 'xxxl'
 
 export interface IconProps {
   name: IconName
@@ -19,10 +19,17 @@ const SIZE_MAP: Record<IconSize, ElementWrapperSize> = {
   // (Figma has it too: <element> variant `Size=XL 32`, node 49:10056).
   // Required by the AI FAB, whose interior glyph is 32x32 — unreachable at 'l'.
   xl: 'xl',
+  // 40px --brand-scale-1000 (Gate 108, R108-10). Figma draws it: <element>
+  // variant `Size=XXL 40`. Every `card/features and education` tile in Flow 2
+  // holds a 40x40 glyph (e.g. casestudy_02 I956:8732;324:329, and the Source A
+  // main 324:372's 324:374). ElementWrapper has implemented `xxl` since v1.0;
+  // Icon simply did not map to it. The Gate 104 `xxxl` shape: one union member,
+  // one map entry.
+  xxl: 'xxl',
   // 56px --brand-scale-1200 (Gate 104). Figma draws it: <element> variant
   // `Size=XXXL 56`, node 178:6041. The high-risk transfer alert's warning
   // glyph uses it (casestudy_02 801:4357, 801:4531). The name is Figma's and
-  // ElementWrapper's. `Size=XXL 40` is not exposed: no drawn Icon uses it.
+  // ElementWrapper's.
   xxxl: 'xxxl',
 }
 

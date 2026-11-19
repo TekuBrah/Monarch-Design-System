@@ -56,6 +56,7 @@ import { OverlayHeader } from '@monarch/design-system'
 import { OptionList } from '@monarch/design-system'
 import { ProgressBar } from '@monarch/design-system'
 import { ProgressRing } from '@monarch/design-system'
+import { ProgressIcon } from '@monarch/design-system'
 import { Slider } from '@monarch/design-system'
 import { RangeSlider } from '@monarch/design-system'
 import { Toast } from '@monarch/design-system'
@@ -71,6 +72,7 @@ import { DonutChart, LineChart } from '@monarch/design-system'
 import type { DonutSegment } from '@monarch/design-system'
 import {
   CardSmartInsights,
+  CardSmartInsightsRow,
   CardAction,
   CardBalance,
   CardDataDisplay,
@@ -1460,6 +1462,7 @@ const SIDEBAR_CATEGORIES: { name: string; items: SidebarSection[] }[] = [
     { slug: 'banner', label: 'Banner' },
     { slug: 'progress-bar', label: 'Progress Bar' },
     { slug: 'progress-ring', label: 'Progress Ring' },
+    { slug: 'progress-icon', label: 'Progress Icon' },
     { slug: 'progress-stepper', label: 'Progress Stepper' },
     { slug: 'trend-indicator', label: 'Trend Indicator' },
   ] },
@@ -1875,6 +1878,35 @@ export default function App() {
                 leadingIcon={<Icon name="delete" size="m" />}
                 isDisabled
               />
+            </div>
+
+            {/* Inverse on a coloured surface (Gate 108, R108-8) — composition only, no prop */}
+            <p style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', margin: '1.75rem 0 0.75rem' }}>
+              Inverse on a coloured surface — composition, no prop (R108-8)
+            </p>
+            <p style={{ color: 'var(--mapped-text-subtle-default)', fontSize: '0.75rem', margin: '0 0 0.75rem', maxWidth: '520px' }}>
+              Figma's “Inverse” appearance is the dark context, so there is no <code>variant="inverse"</code> and no
+              <code> appearance</code> axis: put a <code>Button variant="primary" size="s"</code> inside a
+              <code> data-theme="dark"</code> region. A flex-column parent stretches it to the card width
+              (Spotlight "See budgets", 311 × 28 in Figma). Fill and label are theme-invariant here: white / #e7eaed /
+              #cfd5dc, labels blue 600 / 700 / 800 (6.42 / 7.76 / 9.14:1). The white focus ring on
+              <code> Green/500</code> is 2.56:1, as Figma draws it (G79). Text-only <code>size="s"</code> pads 4 all round,
+              Figma 4 / 12 (G80) — invisible once the button is stretched.
+            </p>
+            <div id="button-inverse-demo" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+              {([
+                [undefined, 'default'],
+                ['hover', 'hover'],
+                ['pressed', 'pressed'],
+                ['focus', 'focus'],
+              ] as const).map(([ps, label]) => (
+                <div key={label} style={{ width: '200px' }}>
+                  <div style={{ fontFamily: 'monospace', fontSize: '0.6rem', color: 'var(--mapped-text-subtlest-subtlest)', marginBottom: '0.3rem' }}>{label}</div>
+                  <div data-theme="dark" style={{ display: 'flex', flexDirection: 'column', padding: '16px', background: 'var(--brand-green-500)', borderRadius: '8px' }}>
+                    <Button variant="primary" size="s" label="See budgets" previewState={ps} />
+                  </div>
+                </div>
+              ))}
             </div>
 
           </Section>
@@ -2900,6 +2932,42 @@ export default function App() {
 
       {tab === 'components' && <hr style={HR} />}
 
+      {/* ── Progress Icon (v2.16.0, Gate 108) ──────────────────────── */}
+      {tab === 'components' && (
+        <Section id="progress-icon" title="Progress Icon" description="40px icon badge ringed by a progress arc — value of max (a count, not a percent). 4px track (surface-subtle) + 4px arc (Green/400, butt ends, from 12 o'clock). With ariaLabel it is a named progressbar; without, decorative.">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+            <div>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>0 / 3 of 6 / 6 of 6 — decorative (the drawn case: the caption carries the count)</div>
+              <div id="progress-icon-decorative" style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                {([0, 3, 6] as const).map(v => (
+                  <div key={v} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem' }}>
+                    <ProgressIcon icon={<Icon name="savings" size="l" />} value={v} max={6} />
+                    <span style={{ fontSize: '0.6rem', fontFamily: 'monospace', color: 'var(--mapped-text-subtlest-subtlest)' }}>{v} of 6</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>with ariaLabel — role=progressbar, valuetext "3 of 6"</div>
+              <div id="progress-icon-named" style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                {([0, 3, 6] as const).map(v => (
+                  <div key={v} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem' }}>
+                    <ProgressIcon icon={<Icon name="savings" size="l" />} value={v} max={6} ariaLabel="Tasks completed" />
+                    <span style={{ fontSize: '0.6rem', fontFamily: 'monospace', color: 'var(--mapped-text-subtlest-subtlest)' }}>{v} of 6</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <p style={{ color: 'var(--mapped-text-subtle-default)', fontSize: '0.75rem', margin: 0, maxWidth: '480px' }}>
+              Recorded, not fixed (Ruling A): the arc is 2.12:1 on a white card and 1.90:1 against its own track; the track
+              (<code>surface/subtle/default</code>) resolves to the dark card surface, so it is invisible in dark mode (G78).
+            </p>
+          </div>
+        </Section>
+      )}
+
+      {tab === 'components' && <hr style={HR} />}
+
       {/* ── ProgressStepper ────────────────────────────────────────── */}
       {tab === 'components' && (
         <>
@@ -3304,7 +3372,7 @@ export default function App() {
 
       {/* ── Card ───────────────────────────────────────────────────── */}
       {tab === 'components' && (
-        <Section id="card" title="Card" description="7 card types — SmartInsights, Action, Balance, DataDisplay, MonthlyBudget (default / addNew), Goals, FeaturesAndEducation">
+        <Section id="card" title="Card" description="8 card types — SmartInsights, SmartInsightsRow, Action, Balance, DataDisplay, MonthlyBudget (default / addNew), Goals, FeaturesAndEducation">
           <div style={{ display: 'flex', gap: '2.5rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
             <div>
               <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>CardSmartInsights</div>
@@ -3506,6 +3574,57 @@ export default function App() {
                   <CardFeaturesAndEducation sizing="fill" variant="orange" icon={<Icon name="icon_bills" size="l" />} title="Bills" />
                   <CardFeaturesAndEducation sizing="fill" variant="green" icon={<Icon name="icon_budget" size="l" />} title="Budget" />
                 </div>
+              </div>
+            </div>
+
+            <div>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>CardFeaturesAndEducation — kicker + accent (v2.16.0)</div>
+              <p style={{ color: 'var(--mapped-text-subtle-default)', fontSize: '0.75rem', margin: '0 0 0.75rem', maxWidth: '480px' }}>
+                <code>kicker</code> renders on every variant; <code>accent</code> colours the kicker AND the 40px
+                glyph, on <code>outline</code> only. The outline now top-aligns its content (decision 52). The
+                light-mode kicker and glyph contrast is recorded, not fixed (G81).
+              </p>
+              <div id="cfe-kicker-demo" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <CardFeaturesAndEducation variant="outline" accent="cyan" kicker="Daily wisdom" title="Inflation?" icon={<Icon name="tips_and_updates" size="xxl" />} />
+                <CardFeaturesAndEducation variant="outline" accent="orange" kicker="Quiz" title="Diversification" icon={<Icon name="emoji_events" size="xxl" />} />
+                <CardFeaturesAndEducation variant="outline" accent="red" kicker="Video Tip" title="3 ways to save" icon={<Icon name="smart_display" size="xxl" />} />
+              </div>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.65rem', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', margin: '0.75rem 0 0.35rem' }}>kicker on a fill variant (takes the title colour; accent ignored)</div>
+              <div id="cfe-kicker-fill-demo" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <CardFeaturesAndEducation variant="blue" kicker="Quiz" title="Budgeting" icon={<Icon name="emoji_events" size="xxl" />} />
+                <CardFeaturesAndEducation variant="green" kicker="Video Tip" title="Saving" accent="red" icon={<Icon name="smart_display" size="xxl" />} />
+              </div>
+            </div>
+
+            <div>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>CardSmartInsightsRow (v2.16.0) — default with a link, green as a button</div>
+              <p style={{ color: 'var(--mapped-text-subtle-default)', fontSize: '0.75rem', margin: '0 0 0.75rem', maxWidth: '480px' }}>
+                Fills its container (Figma: 343 × 56; 58 here — the DS border sits outside the box, both variants).
+                With a <code>linkLabel</code> the link is the only control and the chevron is decoration; without
+                one, <code>onClick</code> makes the whole row a button. The green white-on-green contrast is the
+                recorded Features-card gap (2.56:1).
+              </p>
+              <div id="smart-insights-row-demo" style={{ width: '343px', maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <CardSmartInsightsRow
+                  leading={<ProgressIcon icon={<Icon name="savings" size="l" />} value={3} max={6} />}
+                  title="Set Up Auto-Save Goal"
+                  caption="3 of 6 completed"
+                  linkLabel="Set up now"
+                  onLinkClick={() => {}}
+                />
+                <CardSmartInsightsRow
+                  variant="green"
+                  leading={<Icon name="insights" size="xl" />}
+                  title="Your RM 27K is ready for more"
+                  caption="Start: High-Yield Basics (4 min)"
+                  onClick={() => {}}
+                />
+                <CardSmartInsightsRow
+                  leading={<ProgressIcon icon={<Icon name="savings" size="l" />} value={0} max={6} />}
+                  title="A very long task title that has to ellipsise inside the row"
+                  caption="0 of 6 completed"
+                  onClick={() => {}}
+                />
               </div>
             </div>
           </div>
@@ -4026,6 +4145,7 @@ export default function App() {
               { label: 'Ratings', names: ['star', 'star_border', 'favorite', 'favorite_border'] },
               { label: 'Commerce', names: ['storefront', 'credit_card'] },
               { label: 'Form Controls', names: ['radio_button_unchecked', 'radio_button_checked', 'check_box', 'check_box_outline_blank'] },
+              { label: 'Academy — v2.16.0 (Flow 2)', names: ['savings', 'insights', 'assessment', 'flag', 'manage_accounts', 'security', 'switch_account', 'tips_and_updates', 'emoji_events', 'smart_display'] },
             ]
             const CUSTOM_GROUPS: { label: string; names: IconName[] }[] = [
               { label: 'Finance & Accounts', names: ['icon_finance', 'icon_bank', 'icon_wallet', 'icon_stocks', 'icon_crypto', 'icon_gold', 'icon_battery_horizontal'] },
@@ -4042,7 +4162,7 @@ export default function App() {
               </div>
             )
             return (
-              <Section id="icon" title="Icon" description="111 icons (73 Material Round + 38 Custom) — sized via --brand-scale-* (xs/s/m/l/xl/xxxl) — inherits currentColor">
+              <Section id="icon" title="Icon" description="121 icons (83 Material Round + 38 Custom) — sized via --brand-scale-* (xs/s/m/l/xl/xxl/xxxl) — inherits currentColor">
 
                 {/* v1.4.0: the brand mark + the 32px size step it needs */}
                 <div style={{ marginBottom: '1.75rem' }}>
@@ -4079,6 +4199,21 @@ export default function App() {
                       <Icon name="warning" size="xxxl" />
                       <span style={{ fontSize: '0.6rem', fontFamily: 'monospace', color: 'var(--mapped-text-subtlest-subtlest)' }}>warning · icon/error</span>
                     </div>
+                  </div>
+                </div>
+
+                {/* v2.16.0 (Gate 108, R108-10): the 40px step, Figma's <element> Size=XXL 40 */}
+                <div id="icon-xxl-demo" style={{ marginBottom: '1.75rem' }}>
+                  <p style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>
+                    v2.16.0 — size xxl (40px) · every feature tile's glyph in Flow 2
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'flex-end' }}>
+                    {(['l', 'xl', 'xxl', 'xxxl'] as const).map(size => (
+                      <div key={size} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', color: 'var(--mapped-icon-default-default)' }}>
+                        <Icon name="tips_and_updates" size={size} />
+                        <span style={{ fontSize: '0.6rem', fontFamily: 'monospace', color: 'var(--mapped-text-subtlest-subtlest)' }}>{size}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
 

@@ -71,6 +71,16 @@ import CreditCardIcon from '@material-design-icons/svg/round/credit_card.svg?rea
 import PhotoCameraIcon from '@material-design-icons/svg/round/photo_camera.svg?react'
 import PeopleIcon from '@material-design-icons/svg/round/people.svg?react'
 import QrCodeScannerIcon from '@material-design-icons/svg/round/qr_code_scanner.svg?react'
+import SavingsIcon from '@material-design-icons/svg/round/savings.svg?react'
+import InsightsIcon from '@material-design-icons/svg/round/insights.svg?react'
+import AssessmentIcon from '@material-design-icons/svg/round/assessment.svg?react'
+import FlagIcon from '@material-design-icons/svg/round/flag.svg?react'
+import ManageAccountsIcon from '@material-design-icons/svg/round/manage_accounts.svg?react'
+import SecurityIcon from '@material-design-icons/svg/round/security.svg?react'
+import SwitchAccountIcon from '@material-design-icons/svg/round/switch_account.svg?react'
+import TipsAndUpdatesIcon from '@material-design-icons/svg/round/tips_and_updates.svg?react'
+import EmojiEventsIcon from '@material-design-icons/svg/round/emoji_events.svg?react'
+import SmartDisplayIcon from '@material-design-icons/svg/round/smart_display.svg?react'
 
 // Custom icons (Assets/icons-custom/) — normalized to currentColor via scripts/normalize-custom-icons.mjs
 import CGolfCourse from '../../../Assets/icons-custom/golf_course.svg?react'
@@ -197,6 +207,22 @@ export const ICONS = {
   // own, so it tints through the currentColor Icon sets. The base glyph, not
   // photo_camera_front / _back, which name a specific lens.
   photo_camera:           PhotoCameraIcon,
+  // Gate 108 (Flow 2, Monarch Academy): ten glyphs drawn in the two Academy
+  // screens, all Material Round package imports (the G56 form). R108-1: Round
+  // for all ten, per Gate 73 G46 ("every other Material key in the registry is
+  // Round"), although Figma draws five of them in another style: `security`
+  // Filled; `switch_account`, `tips_and_updates`, `emoji_events` and
+  // `smart_display` Outlined. Teku may swap those instances to Round in Figma.
+  savings:                SavingsIcon,
+  insights:               InsightsIcon,
+  assessment:             AssessmentIcon,
+  flag:                   FlagIcon,
+  manage_accounts:        ManageAccountsIcon,
+  security:               SecurityIcon,
+  switch_account:         SwitchAccountIcon,
+  tips_and_updates:       TipsAndUpdatesIcon,
+  emoji_events:           EmojiEventsIcon,
+  smart_display:          SmartDisplayIcon,
   // Ratings
   star:                   StarIcon,
   star_border:            StarBorderIcon,

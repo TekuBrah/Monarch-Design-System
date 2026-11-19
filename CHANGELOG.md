@@ -3,6 +3,89 @@
 All notable changes to `@monarch/design-system`.
 
 ---
+## v2.16.0
+
+Gate 108 DS (build). The parts Flow 2 (Monarch Academy) needs: ten glyphs, a
+40 px `Icon` size, a progress ring badge, a task-row card, and a kicker line on the
+feature tile. A minor release. **One recorded default-render exception, decision
+52:** the `outline` `CardFeaturesAndEducation` tile now top-aligns its content, as
+Figma draws it (one CSS rule, outline only, no markup change; the MVP renders no
+outline tile). Everything else is additive: the 113 pinned v2.15.0 markup paths are
+byte-identical, and the computed style (headless Chromium, both themes) is
+identical in every case except the four outline cases, which move up 17 px
+(one-line title) or 1 px (long title), by `justify-content` alone. The rulings,
+the Figma reads and the measurements are in CLAUDE.md's Gate 108 DS section.
+
+### Added
+
+- **Ten Material glyphs** (R108-1): `savings`, `insights`, `assessment`, `flag`,
+  `manage_accounts`, `security`, `switch_account`, `tips_and_updates`,
+  `emoji_events`, `smart_display`. All Round package imports (the G56 form), per
+  Gate 73 G46, although Figma draws five of them in another style (`security`
+  Filled; the other four Outlined). Registry 111 → **121** (83 Material Round + 38
+  custom).
+- **`Icon` `size="xxl"`, 40 px** (R108-10): `ElementWrapper`'s existing `xxl`
+  (`--brand-scale-1000`). Every feature tile in Flow 2 draws a 40 px glyph. The
+  Gate 104 `xxxl` shape.
+- **`ProgressIcon`** (R108-6), a new component: a 40 px icon badge ringed by a
+  progress arc (`{ icon, value, max, ariaLabel? }`), the task row's leading slot.
+  The value is a count and a total, clamped to `[0, max]`; `max <= 0` is an empty
+  ring. With `ariaLabel` it is a named `progressbar` (`aria-valuetext` "3 of 6");
+  without, decorative. Track `--mapped-surface-subtle-default`, arc
+  `--brand-green-400` with butt ends from 12 o'clock, 4 px stroke. The dash values
+  are SVG attributes: no inline `style`.
+- **`CardSmartInsightsRow`** (R108-3 to R108-5), a new component in the Card family:
+  the 343 × 56 task row, `default` (white, optional link) and `green` (Wealth
+  Wisdom). With a link the link is the only control; with `onClick` and no link the
+  root is a `<button>`; the union keeps them exclusive. 58 px tall in both variants
+  (the DS border sits outside the box). `CardSmartInsights` is untouched.
+- **`CardFeaturesAndEducation` `kicker` and `accent`** (R108-7): a block-level kicker
+  line inside the title span on every variant, and `accent: 'cyan' | 'orange' |
+  'red'` (outline only) colouring the kicker and the glyph together, as Figma draws
+  them. Absent props render v2.15.0's markup exactly.
+- Showcase: the ten keys and an `xxl` row in Icon, a Progress Icon section, the task
+  row in both variants, three kicker/accent tiles, and an "Inverse on a coloured
+  surface" Button demo.
+- 153 tests in 4 new files: `Icon.gate108.test.tsx` (13), `ProgressIcon.test.tsx`
+  (18), `CardSmartInsightsRow.test.tsx` (23) and
+  `CardFeaturesAndEducation.kicker.test.tsx` (99, including the 72 v2.15.0 markup
+  pins). The suite goes from 1,213 to **1,366** tests, in **86** files.
+
+### Changed
+
+- **`.mn-card-features--outline` top-aligns its content** (decision 52, an exception
+  to "no default render change", the R104-5 shape): `justify-content: flex-start`,
+  as Source A `324:372` draws it (no `justify-content`). The tile's content moves up
+  17 px with a one-line title. Only `variant="outline"` renders change.
+- Two existing tests changed for the forced registry count, nothing else:
+  `Icon.test.tsx` (`[73, 38, 111]` → `[83, 38, 121]`) and `Icon.xxxl.test.tsx`
+  (`toHaveLength(111)` → `121`).
+
+### Documented, not built
+
+- **No `Button` inverse prop** (R108-8). Figma's Inverse is the dark context; the
+  composition (`data-theme="dark"` around `Button variant="primary" size="s"`) is
+  documented and demoed.
+- **No `ChartLegendItem` change** (R108-9): the MVP passes `amount=""` for Quick Wins.
+- **No `IconObject` `success` colour** (decision 51): the MVP passes the bare glyph.
+
+### Still deferred (recorded, not fixed — Ruling A)
+
+G78 the ring's arc (2.12:1 on white, 1.90:1 on its track; the track invisible on the
+dark card); G79 the white focus ring on a `green-500` surface (2.56:1); G80 text-only
+`Button size="s"` pads 4 all round where Figma pads 4 / 12; G81 the kicker colours
+(cyan 3.70, orange 2.34, red 3.64) and the −400 tile glyphs (1.99–2.86) on the light
+page; G82 Figma resolves `border/default` to `#e7eaed`, the repo's
+`--mapped-border-default` is `#e5e5e5`.
+
+### Unchanged
+
+- No token value and no generated file changed (`build:tokens` diff empty). Every
+  existing render of `Icon`, `IconObject`, `ChartLegendItem`, `Button` and
+  `CardSmartInsights`; every `CardFeaturesAndEducation` render except the outline
+  variant's computed alignment.
+
+---
 ## v2.15.0
 
 Gate 104 DS. The three things the MVP's high-risk transfer alert draws and the

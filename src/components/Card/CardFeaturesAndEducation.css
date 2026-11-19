@@ -114,6 +114,13 @@ button.mn-card-features:focus-visible {
 
 .mn-card-features--outline {
   height: 120px; /* Figma: taller than the fill variants, which size to content */
+  /* Decision 52 (Gate 108): the outline tile top-aligns its content, as Source A
+     `card/features and education` 324:372 draws it (h-120, flex-col, items-center,
+     no justify-content). The base rule's `center` rendered the content lower
+     than Figma — about 17px with a one-line title. This is a recorded exception
+     to "no default render change" (the R104-5 shape): one rule, this variant
+     only. The markup is unchanged; no other variant sets justify-content. */
+  justify-content: flex-start;
   background: none;
   border: var(--brand-scale-25) solid var(--mapped-border-default);
 }
@@ -124,4 +131,45 @@ button.mn-card-features:focus-visible {
 
 .mn-card-features--outline .mn-card-features__title {
   color: var(--mapped-text-default-default);
+}
+
+/* Kicker (Gate 108, R108-7). A block-level line inside the title span, on every
+   variant. It declares NO colour of its own: on the fills it inherits the title's
+   on-color heading, and on an un-accented outline the title's default text. Only
+   an accent (below) colours it. */
+.mn-card-features__kicker {
+  display: block;
+}
+
+/* Accent (Gate 108, R108-7) — `outline` only; the class is never emitted on any
+   other variant. One hue drives the kicker AND the glyph, as casestudy_02 draws
+   them (956:8623 / 956:8672 / 956:8678), all existing brand primitives:
+     cyan   kicker Cyan/600   glyph Cyan/400
+     orange kicker Orange/500 glyph Orange/400
+     red    kicker Red/500    glyph Red/400
+   The steps are MIXED by hue, which is why this is a closed union and not a
+   `kickerColor`. The glyph rule carries three classes so it beats the outline's
+   own two-class `--mapped-icon-default-default` rule above.
+
+   RECORDED, not fixed (G81, Ruling A — Figma's values): on the white light page
+   the kickers measure cyan 3.70, orange 2.34, red 3.64 (12px text, bar 4.5) and
+   the -400 glyphs 1.99, 1.99, 2.86 (non-text, bar 3.0). Dark is clear. */
+.mn-card-features--accent-cyan .mn-card-features__kicker {
+  color: var(--brand-cyan-600);
+}
+.mn-card-features--accent-orange .mn-card-features__kicker {
+  color: var(--brand-orange-500);
+}
+.mn-card-features--accent-red .mn-card-features__kicker {
+  color: var(--brand-red-500);
+}
+
+.mn-card-features--outline.mn-card-features--accent-cyan .mn-card-features__icon {
+  color: var(--brand-cyan-400);
+}
+.mn-card-features--outline.mn-card-features--accent-orange .mn-card-features__icon {
+  color: var(--brand-orange-400);
+}
+.mn-card-features--outline.mn-card-features--accent-red .mn-card-features__icon {
+  color: var(--brand-red-400);
 }

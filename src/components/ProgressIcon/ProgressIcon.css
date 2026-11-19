@@ -1,0 +1,48 @@
+/* Gate 108 (R108-6). casestudy_02 `icon object` 936:9183, 40 x 40, no fill. */
+.mn-progress-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--brand-scale-1000); /* 40px */
+  height: var(--brand-scale-1000);
+  color: var(--mapped-icon-subtle-default); /* drives the glyph through currentColor */
+}
+
+.mn-progress-icon__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Track: Ellipse 16 (936:9187), `surface/subtle/default`. RECORDED, not fixed
+   (F8, Ruling A): this token is #f2f2f2 on a white card (1.12:1) and resolves to
+   the SAME colour as the dark card surface, so the track is invisible there. */
+.mn-progress-icon__track {
+  fill: none;
+  stroke: var(--mapped-surface-subtle-default);
+  stroke-width: var(--brand-scale-100); /* 4px */
+}
+
+/* Arc: Ellipse 17 (936:9188), Figma's raw `Green/400`, a brand primitive and
+   therefore theme-invariant. BUTT ends, as drawn. RECORDED, not fixed (G78):
+   2.12:1 against white and 1.90:1 against its own track in light. */
+.mn-progress-icon__arc {
+  fill: none;
+  stroke: var(--brand-green-400);
+  stroke-width: var(--brand-scale-100); /* 4px */
+  stroke-linecap: butt;
+}
+
+/* The glyph's wrapper is a flex box (THE WRAPPER RULE), so it is exactly as tall
+   as the 24px glyph it holds, not a line box with a descender gap. */
+.mn-progress-icon__glyph {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

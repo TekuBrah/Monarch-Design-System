@@ -59,7 +59,7 @@ describe('Icon size xxxl (Gate 104)', () => {
   })
 
   it('renders every registry glyph at xxxl exactly as at l, bar the wrapper modifier', () => {
-    expect(NAMES).toHaveLength(111)
+    expect(NAMES).toHaveLength(121)
     const differ = NAMES.filter(name => {
       const big = markup({ name, size: 'xxxl' })
       return !big.includes('mn-element-wrapper--xxxl')

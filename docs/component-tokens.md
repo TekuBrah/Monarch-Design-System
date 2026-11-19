@@ -459,6 +459,51 @@ under `[data-theme="dark"]` to the on-color / alpha-wash treatment. A plain
 "inverse" look, place it inside a `[data-theme="dark"]` context (e.g. the
 showcase's dark panel, or `ToastMobile`'s action slot on its colored surface).
 
+### Inverse on a coloured surface — composition, no prop (Gate 108, R108-8)
+
+Flow 2's Wealth Wisdom spotlight draws `Type=Primary, Appearance=Inverse,
+Size=S` stretched to 311 × 28 on a `Green/500` card (`casestudy_02` `945:8432`,
+local copy `1201:13128`). **No `variant="inverse"` and no `appearance` axis were
+added**: either would make a second route to a look this component has already
+ruled is the dark context, and the ruling has two shipped precedents
+(`ToastMobile`, `InlineMessage tone="ai"`'s actions region). The composition is:
+
+```tsx
+<div data-theme="dark" /* a flex column, so the button stretches */>
+  <Button variant="primary" size="s" label="See budgets" onClick={…} />
+</div>
+```
+
+The showcase's Button section renders it on `--brand-green-500` in all four
+states. In that context the primary button resolves (theme-invariant, identical
+in light and dark, and equal to Source A's Inverse / S / Primary states
+`164:1785` / `164:1824` / `164:1828`):
+
+| state | fill | label |
+|---|---|---|
+| rest | `--mapped-surface-interactive-on-color` `#ffffff` | `--brand-blue-600` `#0358cc` — 6.42:1 |
+| hover | `#e7eaed` | `--brand-blue-700` — 7.76:1 |
+| pressed | `#cfd5dc` | `--brand-blue-800` — 9.14:1 |
+
+Three things are **recorded, not fixed** (Ruling A / a default-render change):
+
+- **The label is one step darker than Figma's** (600/700/800 against 500/600/700),
+  deliberately — Figma's 500 on white is 4.4876 (CHANGELOG v1.14.0).
+- **G79 — the focus ring.** It is white, 2 px, offset 2 px, exactly as Figma's
+  Inverse Focus variant draws it, and on `Green/500` it is **2.56:1**, under the
+  3:1 non-text bar (WCAG 1.4.11). Choosing a ring that clears it is a binding,
+  which is Teku's (measured: `--brand-blue-800` would be 5.27; the mapped
+  primary border 1.75 fails).
+- **G80 — text-only `size="s"` pads 4 all round, Figma 4 / 12.** Source A's
+  text-only S is 72 wide for "Button" (48 + 2 × 12). Fixing it changes the
+  default render of every text-only small button (the MVP has 5), so it waits
+  for a DS round. It is invisible once the button is stretched, as here.
+
+The case-study local copy's fill binding (`surface/primary/default-subtle`) is
+white in light and **black in dark** in this repo, so it must not be copied as
+`--mapped-surface-primary-default-subtle`; the library's own Inverse variants
+bind `surface/primary/default`, which is what the composition resolves.
+
 ### Props
 
 | Prop | Type | Default | Notes |
@@ -738,7 +783,40 @@ A sized, colour-inheriting wrapper around a single Material Round SVG. Renders `
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `name` | `IconName` | — | Required. Key of the bundled icon registry |
-| `size` | `IconSize` | `'m'` | `'xs'` \| `'s'` \| `'m'` \| `'l'` \| `'xl'` \| `'xxxl'` |
+| `size` | `IconSize` | `'m'` | `'xs'` \| `'s'` \| `'m'` \| `'l'` \| `'xl'` \| `'xxl'` \| `'xxxl'` |
+
+### `xxl` — 40px (added v2.16.0, Gate 108, R108-10)
+
+`xxl` maps to `ElementWrapper`'s existing `xxl` (`--brand-scale-1000`),
+Figma's `<element>` `Size=XXL 40`. Every `card/features and education` tile in
+Flow 2 holds a 40 × 40 glyph (`casestudy_02` `I956:8732;324:329`,
+`I956:8623;324:374`, and the Source A main `324:372`'s `324:374`); the MVP's
+Home tiles had been passing `size="m"` (20). The Gate 104 `xxxl` shape: one
+union member, one map entry, no `ElementWrapper` change. Every registry glyph
+renders at `xxl` exactly as at `l`, bar the wrapper's modifier (asserted over
+all 121 keys).
+
+| size | px | `ElementWrapper` | token |
+|---|---|---|---|
+| `xxl` | 40 | `xxl` | `--brand-scale-1000` |
+
+### The ten Flow 2 glyphs (added v2.16.0, Gate 108, R108-1)
+
+`savings`, `insights`, `assessment`, `flag`, `manage_accounts`, `security`,
+`switch_account`, `tips_and_updates`, `emoji_events` and `smart_display`: Material
+**Round** package imports, in the G56 form
+(`@material-design-icons/svg/round/<name>.svg?react`). All ten were absent and
+all ten exist in `@material-design-icons/svg` 0.14.15.
+
+**All ten are imported as Round (Gate 73 G46: "every other Material key in the
+registry is Round") although Figma draws five of them in another style**,
+measured by geometry against the five package styles: `security` Filled;
+`switch_account`, `tips_and_updates`, `emoji_events` and `smart_display`
+Outlined. The MVP therefore renders a solid trophy, bulb and play-screen where
+Figma draws outlined ones. Teku may swap those five instances to Round in
+Figma. **Registry 111 → 121: 83 Material Round + 38 custom** (by the parser in
+`Icon.test.tsx`, which this release updates from `[73, 38, 111]` to
+`[83, 38, 121]`, and `Icon.xxxl.test.tsx`'s `toHaveLength(111)` to `121`).
 
 ### `xxxl` — 56px (added v2.15.0, Gate 104)
 
@@ -747,7 +825,7 @@ Figma's `<element>` `Size=XXXL 56` (`178:6041`). Its first consumer is the
 MVP's high-risk transfer alert: `warning` at 56, bound to
 `icon/error/default` (`casestudy_02` `801:4357`, `801:4531`). Icon has no
 colour prop; the glyph takes `--mapped-icon-error-default` from its
-parent's `color`. `Size=XXL 40` is not exposed: no drawn Icon uses it.
+parent's `color`. (`Size=XXL 40` was not exposed at v2.15.0; v2.16.0 adds it, above.)
 
 | size | px | `ElementWrapper` | token |
 |---|---|---|---|
@@ -3892,6 +3970,62 @@ aren't wired as the name).
   `h-6px` "container" over the `h-8px` track in the same `surface/subtle`
   colour — no visible effect, so it's collapsed to a single track.
 
+## Progress Icon
+
+**Added v2.16.0 (Gate 108, R108-6).** **Figma:** `casestudy_02` `icon object`
+`936:9183` (detached, App Guide's task row, `I1266:14274;936:9077`). The DS file
+has no ring anywhere: its `icon object` set has Color / Size / Shape axes and no
+ring, no transparent colour and no Success colour.
+
+A 40 × 40 icon badge ringed by a progress arc: the leading slot of
+`CardSmartInsightsRow`. 40 px is the one drawn size.
+
+**Why a new component, not `IconObject` or `ProgressRing`.** `IconObject` is a
+filled hue disc with a white glyph; the ring needs no fill and a subtle glyph,
+which overturns that component's identity. `ProgressRing` is a 270° gauge with a
+conic gradient, an 8 px stroke, a caption, an amount ladder and a pill, and its
+value is 0–100; its small size would drop every one of those.
+
+### Props
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `icon` | `ReactNode` | — | Required. `<Icon size="l" />` (24) in the drawn case |
+| `value` | `number` | — | Required. Completed count, **clamped to `[0, max]`**; a non-finite value is 0 |
+| `max` | `number` | — | Required. Total count. **`max <= 0` renders an empty ring** (no `NaN`) |
+| `ariaLabel` | `string` | — | Present → `role="progressbar"`, `aria-valuemin=0`, `aria-valuemax={max}`, `aria-valuenow={value}`, `aria-valuetext="{value} of {max}"`. Absent → `aria-hidden` (decorative) |
+
+**The value is a count and a total ("3 of 6"), not 0–1.** A fraction would lose
+the 6, and the accessible value is the count. **Decorative by default** is the
+drawn case: the caption already reads "3 of 6 completed", so a second
+announcement would duplicate it (`IconObject`'s own rule: `role="img"` only with
+`ariaLabel`).
+
+### Geometry and tokens
+
+SVG `viewBox 0 0 40 40`; track and arc are circles at **r 18**, stroke
+`--brand-scale-100` (4) — an annulus of outer 40, inner 32, exactly as drawn. The
+arc is rotated −90° so it starts at 12 o'clock, runs clockwise, has **butt ends**
+and is **omitted at 0**. The dash values (`stroke-dasharray`) are SVG attributes,
+so the component carries no inline `style`.
+
+| part | token |
+|---|---|
+| box | `--brand-scale-1000` (40) |
+| track | `--mapped-surface-subtle-default` (Figma `Ellipse 16`, `surface/subtle/default`) |
+| arc | `--brand-green-400` (Figma's raw `Green/400`, a brand primitive) |
+| glyph | `--mapped-icon-subtle-default` through `currentColor` |
+
+### ⚠️ Recorded, not fixed — G78 (F8, Ruling A)
+
+Both colours are Figma's bindings. Measured from `globals.css`: the arc is
+**2.12:1 on a white card** and **1.90:1 against its own track** in light; the
+track is `#f2f2f2` on white (**1.12:1**) and, in dark, `surface/subtle/default`
+resolves to **`#262626`, the same as the dark card surface (1.00:1): the track
+disappears**. The arc is 7.12:1 on the dark card. The ring is supplementary
+because the caption states the count (the Gate 62b argument). Owner: the DS
+round's contrast item.
+
 ## Progress Ring
 
 **Figma node:** 235:5711 (`Progress ring indicator`)
@@ -4938,7 +5072,7 @@ title `#8695a7`, amount `#cfd5dc`. Separator follows the title in both.
 **Parts reference frame:** `235:845` — confirms the `Img` background slot (`img/goal01`/`img/goal02`) used by `CardGoals` is swappable, not fixed content.
 **Reference:** `146:1275` ("Ready-made examples") — showed `CardSmartInsights`' title color, icon, and link label all vary per instance (cyan/black/red across the 3 examples shown), which is why `titleColor` is an open prop rather than a fixed token.
 
-Seven card components. Three of them compose already-built components directly rather than
+Eight card components (`CardSmartInsightsRow` was added in v2.16.0 — Gate 108). Three of them compose already-built components directly rather than
 reimplementing their markup: `CardMonthlyBudget` uses `ProgressRing` (the Figma source for
 `ProgressRing`'s own build cites the exact same node, `235:5710`) and `SummaryItem` (×2); `CardGoals`
 uses `ProgressBar`; `CardBalance` uses `IconObject`.
@@ -4962,6 +5096,56 @@ uses `ProgressBar`; `CardBalance` uses `IconObject`.
 | Title | `.type-body-m-semibold`, color = `titleColor` prop or `--mapped-text-default-default` |
 | Description | `--mapped-text-subtle-default`, `.type-body-caption` |
 | Link | `--mapped-text-subtle-default`, `.type-body-sm`, `chevron_right` icon |
+
+### CardSmartInsightsRow
+
+**Added v2.16.0 (Gate 108, R108-3 / R108-4 / R108-5).** **Figma:** `casestudy_02`
+detached frames named `card/smart insights`, 343 × 56: App Guide `936:9077`
+(white) and Wealth Wisdom `950:9087` (green). A sibling of `CardSmartInsights`,
+**not a layout of it**: only the surface and radius are shared, and a `layout`
+prop would give `icon`, `description`, `linkLabel = 'View'` and `titleColor` a
+different meaning per layout and put a published component's render paths under
+pins for no shared markup. `CardSmartInsights` is untouched (two guard cases pin it).
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `leading` | `ReactNode` | — | Required. A 40 × 40 slot: `ProgressIcon`, `IconObject` `xl`, or a bare 32 px glyph |
+| `title` | `string` | — | Required. One line, ellipsis |
+| `caption` | `string` | — | Required. Rendered with a trailing `chevron_right` (`s`, `aria-hidden`) |
+| `variant` | `'default' \| 'green'` | `'default'` | `CardFeaturesVariant`'s hue vocabulary |
+| `linkLabel` | `string` | — | **Union with `onClick`.** The existing `Link` (`size="m"`, no icons), the **only** control; the chevron is decoration. **Ignored on `green`** (a link is not drawn there) |
+| `onLinkClick` | `() => void` | — | Requires `linkLabel` |
+| `onClick` | `() => void` | — | Without a link, makes the whole row a `<button>`. Never with `linkLabel` (the union forbids it, so a button never nests a link) |
+| `className` | `string` | — | |
+
+| part | `default` | `green` |
+|---|---|---|
+| fill | `--mapped-surface-elevation-default` | `--brand-green-500` |
+| border | `--brand-scale-25`, `--mapped-border-default` | `--brand-scale-25`, bound to `--brand-green-500` (structural: both variants are one height) |
+| radius / padding / gap | `--brand-scale-200` / `--brand-scale-200` / `--brand-scale-300` | same |
+| leading slot | 40 × 40 (`--brand-scale-1000`), flex-centred (THE WRAPPER RULE) | same; glyph white via `--mapped-icon-primary-on-color` |
+| title | `.type-body-sm-semibold`, `--mapped-text-default-default` | `--mapped-text-on-color-heading` |
+| caption | `.type-body-caption` (400), `--mapped-text-subtle-default` | **`.type-body-caption-medium` (500)**, `--mapped-text-on-color-heading` |
+| chevron | `--mapped-icon-subtle-default`, gap `--brand-scale-50` | `--mapped-icon-primary-on-color` |
+
+**Height is 58, not Figma's 56 (R108-4).** Figma's border is an inside stroke;
+the DS draws borders outside the content box (the same cause as `Field` 60 vs 58
+and `Button` 30 vs 28), and `green` carries a structural border in its own fill
+so both variants are one height. Measured 343 × 58 for both at 375 and in both
+themes. **The root width is 100%**: the row fills its container (Figma's 343 is
+the screen column).
+
+**F6 / decision 51 — no `IconObject` `success` colour.** Figma fills the green
+row's badge with `icon/Success/default`, which is `#38b860` in light (identical to
+the card, so invisible) and `#2d934d` in dark, a mapped token against a brand
+primitive (the mixed-layer pairing the Component rules warn about). The MVP
+passes the bare 32 px glyph into the slot instead; the slot tints it white.
+
+**⚠️ Recorded, not fixed (Ruling A).** White title and caption on `Green/500` is
+**2.56:1** (the same pair as `CardFeaturesAndEducation`'s decided gap) and the
+chevron the same. The root button's focus ring is the DS's usual
+`--mapped-border-primary-default`, 2 px with a 2 px offset, so it sits on the page
+surface outside the card, not on the green (unlike G79's Inverse `Button` ring).
 
 ### CardAction
 
@@ -5208,6 +5392,8 @@ accessible name, not a pixel.
 | `onClick` | `() => void` | Renders as `<button>` when set |
 | `className` | `string` | |
 | `sizing` | `'fixed' \| 'fill'` | Default `'fixed'`. **Added v1.5.0** — see below |
+| `kicker` | `string` | **Added v2.16.0 (Gate 108, R108-7).** A line above the title, on every variant — see "`kicker` and `accent`" |
+| `accent` | `'cyan' \| 'orange' \| 'red'` | **Added v2.16.0.** `outline` only; ignored on every other variant. Colours the kicker AND the glyph |
 
 | Element / variant | Token |
 |---|---|
@@ -5216,6 +5402,56 @@ accessible name, not a pixel.
 | Fill icon/title | `--mapped-icon-primary-on-color` / `--mapped-text-on-color-heading` |
 | `outline` | Border `--mapped-border-default`, explicit `120px` height (taller than fill variants — real Figma value) |
 | Outline icon/title | `--mapped-icon-default-default` / `--mapped-text-default-default` |
+
+### `kicker` and `accent` (added v2.16.0, Gate 108, R108-7)
+
+**Figma:** `casestudy_02` outline instances `956:8623`, `956:8672`, `956:8678`.
+Each title is one text node with styled runs, all `body/caption-medium`,
+centred: a coloured kicker, then the title in `text/default/default`. **The glyph
+is recoloured too**, to the −400 of the same hue.
+
+| `accent` | kicker | glyph |
+|---|---|---|
+| `cyan` | `--brand-cyan-600` | `--brand-cyan-400` |
+| `orange` | `--brand-orange-500` | `--brand-orange-400` |
+| `red` | `--brand-red-500` | `--brand-red-400` |
+
+**The steps are mixed by hue** (cyan 600, orange 500, red 500) and two of the
+three hues (cyan, red) are not `CardFeaturesVariant` values, which is why this is
+a closed `accent` union rather than a `kickerColor` string (it admits no hex) or
+two colour props (Figma always draws both together).
+
+- **Markup.** `<span class="mn-card-features__kicker">{kicker}</span>{' '}` inside the
+  existing title span, so the accessible name reads "Daily wisdom Inflation?"
+  (the Gate 97 `{' '}` technique); the kicker span is `display: block`. With
+  `kicker` absent (or empty) the title span is byte-identical to v2.15.0.
+- **Every variant renders the kicker**, so it is never silently dropped. It
+  declares no colour of its own: on the fills it takes the title's on-color
+  heading; on an un-accented outline the title's default text.
+- **`accent` adds `mn-card-features--accent-<hue>` on `outline` only.** On any other
+  variant it is ignored (the markup equals the un-accented markup; tested). The
+  glyph rule carries three classes so it beats the outline's own two-class icon rule.
+- The "+100XP" third run (`text/subtle/default`) was removed in the design (47 = A)
+  and is not built.
+
+**G81 — recorded, not fixed (Ruling A, Figma's values).** In light, on the white
+page: kicker cyan-600 **3.70:1**, orange-500 **2.34:1**, red-500 **3.64:1** (12 px
+text, bar 4.5), and the −400 glyphs **2.03 / 1.99 / 2.86:1** (bar 3.0). Dark is
+clear (5.68–8.98 for the kickers).
+
+### Outline alignment — top (decision 52, Gate 108)
+
+Source A `card/features and education` `324:372` draws `h-120`, `flex-col`,
+`items-center`, gap 4, padding 8 and **no `justify-content`**: the content is
+top-aligned. The DS base rule centres (`justify-content: center`), which put the
+outline's content lower than Figma. **`.mn-card-features--outline` now sets
+`justify-content: flex-start`**: one rule, this variant only, no markup change.
+This is a recorded exception to "no default render change" (the R104-5 shape);
+the MVP renders no `outline` tile (0 uses of `variant="outline"`). Measured
+(headless Chromium, both themes): the outline tile's content moves **up 17 px**
+with a one-line title and **1 px** with a three-line title; x, width and height
+of every element are unchanged, and every other variant's computed style and
+rects are identical.
 
 ### `sizing` (added v1.5.0)
 

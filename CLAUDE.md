@@ -3269,6 +3269,102 @@ the Icon and Avatar prototype: one per new size-map entry, per Avatar kind at
 existing size of each are unchanged. The `Link` copy added its own negative
 control (NO PROOF) and 9 PROOFs. No mutation survived its target.
 
+## Gate 108 DS — Flow 2 (Monarch Academy) parts: glyphs, `xxl`, ProgressIcon, task row, kicker (v2.16.0)
+
+Built on `main` at `ecefba2` (`v2.15.0`) and left uncommitted. Claude Code made
+no git writes. Release notes are in `CHANGELOG.md` v2.16.0, and the props and
+token tables are in `docs/component-tokens.md` (Icon `xxl` and the ten glyphs,
+Progress Icon, CardSmartInsightsRow, the kicker / accent and the outline
+alignment, Button "Inverse on a coloured surface"). The Phase A investigation is
+`D:\Claude\_handoffs\gate108-ds-phaseA\REPORT.md`, and this build's report is
+`D:\Claude\_handoffs\gate108-ds-build\REPORT.md`. Flow 2's two drawn screens
+(App Guide, Wealth Wisdom) needed all of it.
+
+### 0 · Decisions and rulings (review thread, 19 Nov 2026; Teku delegated Flow 2's calls; all overturnable)
+
+| | ruling |
+|---|---|
+| Decision 51 (F6 = B) | No `IconObject` `success` colour. The MVP passes the bare 32 px glyph into the green row's 40 px slot. No DS change |
+| Decision 52 (F10 = B) | `.mn-card-features--outline` top-aligns its content (`justify-content: flex-start`), matching Source A `324:372`. A recorded exception to "no default render change" (the R104-5 shape): one rule, outline only; markup unchanged. 0 MVP renders use `variant="outline"` (re-grepped) |
+| Decision 53 (F15) | App Guide's level-card gradient ends on `--brand-blue-400`. That is MVP composition in Gate 109; **no DS change**. Recorded here for Gate 109 |
+| R108-1 (F1) | All ten glyphs are imported as Round (Gate 73 G46). Five are drawn non-Round (`security` Filled; `switch_account`, `tips_and_updates`, `emoji_events`, `smart_display` Outlined). Teku may swap those in Figma later |
+| R108-2 (F2) | `Icon.test.tsx`'s registry-count test becomes `registers 121 icons: 83 Material Round imports and 38 custom assets` / `[83, 38, 121]` |
+| R108-3 (F3 = A) | A new `CardSmartInsightsRow` in the Card family; `CardSmartInsights` is untouched |
+| R108-4 (F4 = A) | 58 tall for both variants; `green` carries a `--brand-scale-25` border in `--brand-green-500` |
+| R108-5 (F5) | The row root is a `<button>` only with `onClick` and no `linkLabel`. With a link, the link is the only control and the chevron is `aria-hidden` decoration. The union type keeps them exclusive. A `linkLabel` on `green` is ignored, documented and tested |
+| R108-6 (F7 = A + i) | A new `ProgressIcon` at 40 px only, `{ icon, value, max, ariaLabel? }`; `value` clamped to `[0, max]`, `max <= 0` an empty ring; `ariaLabel` → `progressbar` with `aria-valuetext "{value} of {max}"`, else `aria-hidden`; SVG `viewBox 0 0 40 40`, r 18, stroke `--brand-scale-100`, butt ends, −90°, arc omitted at 0; dash values as SVG attributes (`style={` stays 14 in 9) |
+| R108-7 (F9 = A) | `CardFeaturesAndEducation` gains `kicker?: string` and `accent?: 'cyan' \| 'orange' \| 'red'`. The kicker span sits inside the title span with `{' '}` after it, on every variant, `display: block`, taking the title colour on fills. The accent class is added on `outline` only (ignored elsewhere, tested): kicker / glyph cyan 600 / 400, orange 500 / 400, red 500 / 400. Absent props render v2.15.0's markup byte-identically |
+| R108-8 (F11 = A) | No Inverse prop. Inverse is the dark context (the docs' Button ruling). The composition is documented and demoed |
+| R108-9 (F14 = A) | `ChartLegendItem` is unchanged; the MVP passes `amount=""` for Quick Wins. No named alias |
+| R108-10 (F16 = A) | `IconSize` gains `'xxl'` → `ElementWrapper` `xxl` (40, `--brand-scale-1000`), the Gate 104 `xxxl` shape |
+
+### 1 · Recorded, not fixed (open findings; owner: the DS round's contrast item; the MVP register enters them at Gate 109)
+
+| | finding |
+|---|---|
+| G78 | `ProgressIcon`'s arc (`green-400`) is 2.12:1 on white and 1.90:1 on its track; the track is `#262626` on the dark card (1.00:1): invisible |
+| G79 | The white focus ring on a `green-500` surface is 2.56:1 (WCAG 1.4.11 needs 3:1), as Figma's Inverse Focus draws it |
+| G80 | Text-only `Button size="s"` pads 4 all round; Figma pads 4 / 12. A default-render fix that moves 5 MVP buttons |
+| G81 | The kicker colours (cyan-600 3.70, orange-500 2.34, red-500 3.64) and the −400 tile glyphs (1.99–2.86) on the light page, as drawn |
+| G82 | Figma resolves `border/default` to `#e7eaed`; the repo's `--mapped-border-default` is `#e5e5e5`. The build binds the name and changes nothing |
+
+### 2 · The pins, taken BEFORE the first edit
+
+**Markup (the R97-6 / R102-4 model, in vitest from the untouched tree):** the 113
+v2.15.0 sha256 pins from Phase A (`CardFeaturesAndEducation` 72, `ChartLegendItem`
+21, `Button` 9, `IconObject` 9, `CardSmartInsights` 2) were re-derived in vitest
+against the untouched tree: **113 / 113 match, 0 mismatches**. Re-run after the
+build: **0 moved**. The 72 CFE hashes are committed in
+`CardFeaturesAndEducation.kicker.test.tsx` (the file holds them unchanged).
+
+**Computed style (headless Chromium, both themes, every element, every property,
+plus rects):** 14 cases (the 8 CFE showcase cases, the 3 MVP Home tiles, and 3
+outline extras). A second pre-edit run was content-identical (the two JSON files
+differ byte-wise, but a per-element, per-property and per-rect comparison finds 0
+differences; the comparator, not the file hash, is the pin). After the build: **20 of 28 case × theme pairs
+identical; the 8 that moved are the four outline cases × 2 themes, and only as
+predicted** — `justify-content` `center` → `flex-start` on the root, and the icon
+span and title span move up **17 px** (one-line title) or **1 px** (a three-line
+title) in y; x, width and height are unchanged. The 3 MVP Home-tile cases and
+every blue / orange / green / purple case are identical.
+
+### 3 · Findings in the build
+
+- **R108-2 named one existing test; there were TWO.** `Icon.xxxl.test.tsx:62`
+  asserts `expect(NAMES).toHaveLength(111)` and fails the moment a glyph is
+  added. It is a one-literal edit (`121`), forced by the same reason as R108-2, and
+  the only other existing-test edit.
+- **A leading-slot colour was added that Phase A's table did not state.** Figma's
+  green-row glyph is a raw `Color` `#ffffff`; the slot inherited the page text
+  colour (a dark glyph). `.mn-card-smart-insights-row--green` now tints the slot with
+  `--mapped-icon-primary-on-color` (white in both themes), so the bare glyph the MVP
+  passes is white without any new colour.
+- **`body/sm` is 16 px at the mobile breakpoint, 20 px from 768.** Figma's task row
+  draws 20. The title measures 16 tall at 375 (`--responsive-font-copy-body-sm-line-height`);
+  the row stays 58 either way, because the 40 px leading slot sets its height.
+- **`Button size="s"` measures 26 tall at 375** (not Phase A's 30), for the same
+  responsive line-height reason; text-only S still pads 4 all round (G80).
+- **Tooling.** `cmd //c mklink /J` from Git Bash with a quoted target made a symlink
+  to a nonsense path (`/d/D:/…`); create junctions with PowerShell
+  `New-Item -ItemType Junction`. A pin spec that lives outside the repo needs the
+  repo's `node_modules` junctioned beside it and a vitest config with `root` set to the
+  repo; remove the junction with `.Delete()` / `rmdir`, never `rm -rf`.
+
+### 4 · Counts
+
+| | v2.15.0 | v2.16.0 |
+|---|---|---|
+| tests / files | 1,213 / 82 | **1,366 / 86** (predicted 1,366 / 86 before the first post-edit run) |
+| icon registry | 111 (73 + 38) | **121 (83 + 38)** |
+| component folders / CSS files | 57 / 66 | **58 / 68** (`check:css-registration` 68/68) |
+| `style={` in non-test component `.tsx` | 14 in 9 | **14 in 9** |
+| `:hover` / `@media (hover: hover)` in component CSS | 50 / 42 | **50 / 42** |
+| `build:tokens` diff | — | **empty** |
+| `dist/index.js` / `dist/index.css` | 5,617,975 / 160,628 B | **5,627,981 / 163,906 B** (+10,006 / +3,278) |
+
+**No mutation proofs were run here.** Phase B runs them from `FOR-PHASE-B.md` in
+the hand-over.
+
 ## Known open items
 - **Heading font-size in source**: Figma composites wire `{fontSize.N}` (static), not a
   responsive token. Resolved at build time by mapping heading keys → responsive vars.

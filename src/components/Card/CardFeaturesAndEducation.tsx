@@ -13,7 +13,18 @@ export interface CardFeaturesAndEducationProps {
       max-width so the parent's flex track decides. `min-width: 90px` is
       retained in BOTH modes. */
   sizing?: 'fixed' | 'fill'
+  /** Gate 108 (R108-7). A short line above the title, on every variant, inside
+      the title span. It takes the title colour on the fills; on `outline` an
+      `accent` colours it. One line, block-level. */
+  kicker?: string
+  /** Gate 108 (R108-7). `outline` ONLY — ignored on every other variant. One
+      hue colours the kicker AND the glyph together, as Figma draws them:
+      cyan 600 / 400, orange 500 / 400, red 500 / 400. A closed union rather
+      than a colour string, so no hex can reach it. */
+  accent?: CardFeaturesAccent
 }
+
+export type CardFeaturesAccent = 'cyan' | 'orange' | 'red'
 
 export function CardFeaturesAndEducation({
   variant = 'blue',
@@ -22,11 +33,14 @@ export function CardFeaturesAndEducation({
   onClick,
   className,
   sizing = 'fixed',
+  kicker,
+  accent,
 }: CardFeaturesAndEducationProps) {
   const classes = [
     'mn-card-features',
     `mn-card-features--${variant}`,
     sizing === 'fill' && 'mn-card-features--fill',
+    variant === 'outline' && accent && `mn-card-features--accent-${accent}`,
     className,
   ]
     .filter(Boolean)
@@ -35,7 +49,14 @@ export function CardFeaturesAndEducation({
   const content = (
     <>
       <span className="mn-card-features__icon">{icon}</span>
-      <span className="mn-card-features__title type-body-caption-medium">{title}</span>
+      <span className="mn-card-features__title type-body-caption-medium">
+        {kicker ? (
+          <>
+            <span className="mn-card-features__kicker">{kicker}</span>{' '}
+          </>
+        ) : null}
+        {title}
+      </span>
     </>
   )
 

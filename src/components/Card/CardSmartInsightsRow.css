@@ -1,0 +1,114 @@
+/* Gate 108 (v2.16.0). casestudy_02 `card/smart insights` 936:9077 (default) and
+   950:9087 (green): 343 x 56, radius `Border Radius/md`, padding `Scale/200`,
+   row gap 12 (= `Scale/300`), items-start.
+
+   HEIGHT (R108-4): Figma's border is an INSIDE stroke, so the row is 56. The DS
+   draws borders outside the content box (the same cause as Field 60 vs 58 and
+   Button 30 vs 28), so both variants are 58. `green` carries a structural border
+   in its own fill so the two are one height. */
+.mn-card-smart-insights-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--brand-scale-300); /* 12px */
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--brand-scale-200); /* 8px */
+  border: var(--brand-scale-25) solid transparent;
+  border-radius: var(--brand-scale-200); /* 8px = border-radius/md */
+  margin: 0;
+  font-family: inherit;
+  text-align: left;
+}
+
+button.mn-card-smart-insights-row {
+  cursor: pointer;
+}
+
+button.mn-card-smart-insights-row:focus-visible {
+  outline: var(--brand-scale-50) solid var(--mapped-border-primary-default);
+  outline-offset: var(--brand-scale-50);
+}
+
+/* === Variants === */
+.mn-card-smart-insights-row--default {
+  background: var(--mapped-surface-elevation-default);
+  border-color: var(--mapped-border-default);
+}
+
+/* Fill is Figma's raw `Green/500`, a brand primitive (theme-invariant by
+   construction), so every text and icon half below is an on-color token.
+   RECORDED, not fixed (Ruling A, the CardFeaturesAndEducation green gap): white
+   on #38b860 is 2.5631:1 for the title and caption. */
+.mn-card-smart-insights-row--green {
+  background: var(--brand-green-500);
+  border-color: var(--brand-green-500);
+}
+
+/* The 40 x 40 leading slot (THE WRAPPER RULE: a flex box). */
+.mn-card-smart-insights-row__leading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--brand-scale-1000); /* 40px */
+  height: var(--brand-scale-1000);
+}
+
+.mn-card-smart-insights-row__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0; /* lets the title ellipsise instead of stretching the row */
+}
+
+.mn-card-smart-insights-row__title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mapped-text-default-default);
+}
+
+/* Caption row: caption + chevron on the left, the link on the right. */
+.mn-card-smart-insights-row__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.mn-card-smart-insights-row__caption-group {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-scale-50); /* 2px */
+  min-width: 0;
+}
+
+.mn-card-smart-insights-row__caption {
+  color: var(--mapped-text-subtle-default);
+}
+
+.mn-card-smart-insights-row__chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--mapped-icon-subtle-default);
+}
+
+.mn-card-smart-insights-row--green .mn-card-smart-insights-row__title,
+.mn-card-smart-insights-row--green .mn-card-smart-insights-row__caption {
+  color: var(--mapped-text-on-color-heading);
+}
+
+.mn-card-smart-insights-row--green .mn-card-smart-insights-row__chevron {
+  color: var(--mapped-icon-primary-on-color);
+}
+
+/* The bare 32px glyph the MVP passes into the green row's slot (F6 = B, decision
+   51: no IconObject `success` colour) is white in Figma (a raw `Color` #ffffff,
+   950:8672). `--mapped-icon-primary-on-color` is that white in both themes, so
+   the slot tints the glyph through currentColor and no token value is invented. */
+.mn-card-smart-insights-row--green .mn-card-smart-insights-row__leading {
+  color: var(--mapped-icon-primary-on-color);
+}

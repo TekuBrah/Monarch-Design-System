@@ -1,5 +1,7 @@
 export { CardSmartInsights } from './CardSmartInsights'
 export type { CardSmartInsightsProps } from './CardSmartInsights'
+export { CardSmartInsightsRow } from './CardSmartInsightsRow'
+export type { CardSmartInsightsRowProps, CardSmartInsightsRowVariant } from './CardSmartInsightsRow'
 export { CardAction } from './CardAction'
 export type { CardActionProps } from './CardAction'
 export { CardBalance } from './CardBalance'
@@ -11,4 +13,4 @@ export type { CardMonthlyBudgetProps, CardMonthlyBudgetState } from './CardMonth
 export { CardGoals } from './CardGoals'
 export type { CardGoalsProps } from './CardGoals'
 export { CardFeaturesAndEducation } from './CardFeaturesAndEducation'
-export type { CardFeaturesAndEducationProps, CardFeaturesVariant } from './CardFeaturesAndEducation'
+export type { CardFeaturesAndEducationProps, CardFeaturesVariant, CardFeaturesAccent } from './CardFeaturesAndEducation'

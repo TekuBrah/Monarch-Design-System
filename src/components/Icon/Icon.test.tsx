@@ -161,13 +161,13 @@ describe('Icon', () => {
 
   // The registry count, by parser over icons.ts AND by the runtime object, so
   // a key added or dropped anywhere changes a number this test names.
-  it('registers 111 icons: 73 Material Round imports and 38 custom assets', () => {
+  it('registers 121 icons: 83 Material Round imports and 38 custom assets', () => {
     const src = readFileSync(resolve(__dirname, 'icons.ts'), 'utf8')
     const material = src.match(/^import \w+ from '@material-design-icons\/svg\/round\/[a-z0-9_]+\.svg\?react'/gm) ?? []
     const custom = src.match(/^import \w+ from '\.\.\/\.\.\/\.\.\/Assets\/icons-custom\/[a-z0-9_]+\.svg\?react'/gm) ?? []
     const body = src.slice(src.indexOf('export const ICONS = {'), src.indexOf('} as const'))
     const keys = body.match(/^\s+[a-z0-9_]+:\s+\w+,/gm) ?? []
-    expect([material.length, custom.length, keys.length]).toEqual([73, 38, 111])
+    expect([material.length, custom.length, keys.length]).toEqual([83, 38, 121])
     expect(Object.keys(ICONS)).toHaveLength(keys.length)
   })
 
