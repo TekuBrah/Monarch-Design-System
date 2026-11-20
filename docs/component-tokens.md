@@ -3929,6 +3929,7 @@ success green) are **not** exposed here (see inconsistencies).
 |---|---|---|---|
 | `value` | `number` | — | 0–100; drives fill width and the default `%` label |
 | `size` | `'s' \| 'm'` | `'s'` | S = 12px caption labels; M = 16px body labels |
+| `variant` | `'default' \| 'green'` | `'default'` | **v2.17.0 (Gate 110).** `'default'` renders exactly as v2.16.0 (byte-identical markup, identical computed style). `'green'` adds `mn-progress-bar--green` to the root and nothing else, and re-binds the fill only — see "`variant="green"`" below. Vocabulary follows `CardSmartInsightsRow`'s `variant`. |
 | `showLabels` | `boolean` | `true` | `false` → bare track+fill (covers the raw-atom use) |
 | `percentageLabel` | `string` | `` `${round(value)}%` `` | Overrides the left label |
 | `current` / `total` | `string` | — | Right-side readout; hidden if both omitted |
@@ -3940,26 +3941,68 @@ success green) are **not** exposed here (see inconsistencies).
 | Element | Token | Px |
 |---|---|---|
 | Track | `--mapped-surface-subtle-default`, radius `--brand-scale-1800` | round (512) |
-| Fill | `--mapped-surface-success-default`, radius `--brand-scale-200` | 8 |
+| Fill | `--mapped-surface-success-default` (= `--alias-success-700` `#226e3a` in **both** themes), radius `--brand-scale-200` | 8 |
+| Fill, `variant="green"`, light | `--brand-green-600` (`#2d934d`) | — |
+| Fill, `variant="green"`, dark | `--brand-green-400` (`#60c680`) under `[data-theme="dark"]` | — |
 | Track height | `--brand-scale-200` | 8 |
 | Label→bar gap | `--brand-scale-100` | 4 |
 | `%` label | `--mapped-text-success-default` | — |
 | Readout current / slash / total | `--mapped-text-default-default` / `--mapped-icon-default-default` / `--mapped-text-subtle-default` | — |
 | Type (S / M) | `.type-body-caption` / `.type-body-m` (+ `.type-body-m-medium` for `%`) | 12 / 16 |
 
+### `variant="green"` (v2.17.0, Gate 110, Decision 54 = B)
+
+Built for Flow 2's level card, whose bar sits on a blue band. Figma binds that
+bar's fill to `Green/400` and its track to `surface/subtle/default` (read with
+`get_variable_defs` on `935:8514`, 20 Nov 2026). The default fill, `#226e3a`,
+reads well on the light track and poorly on the dark one, and Figma's own
+`#60c680` fails on the light track, so neither passes in both themes. The
+option binds one ramp step per theme; **the track is unchanged.**
+
+| fill | hex | vs light track `#f2f2f2` | vs dark track `#262626` |
+|---|---|---|---|
+| default `--mapped-surface-success-default` | `#226e3a` | 5.58 | **2.42 ❌** |
+| Figma `Green/400` | `#60c680` | **1.90 ❌** | 7.12 |
+| `--brand-green-600` | `#2d934d` | **3.48 ✅** (used, light) | 3.89 |
+| `--brand-green-400` | `#60c680` | 1.90 | **7.12 ✅** (used, dark) |
+
+Threshold: 3:1 non-text contrast (WCAG 1.4.11), the fill against its own track.
+Measured by resolving `globals.css`, and re-derived in
+`ProgressBar.green.test.tsx`, which asserts ≥ 3:1 in both themes.
+
+**Recorded divergence from Figma (light only).** The light fill is
+`Green/600`, one step darker than Figma's `Green/400`, because Figma's value is
+1.90:1 and fails WCAG 1.4.11. Dark matches Figma exactly. This is the v1.14.0 /
+Decision 32A shape: a token moved off a failing Figma value, recorded rather
+than hidden; moving the design is Teku's call in Figma.
+
+Mechanism: `.mn-progress-bar--green .mn-progress-bar__fill` (0,2,0) binds the
+light fill; `[data-theme="dark"] .mn-progress-bar--green .mn-progress-bar__fill`
+(0,3,0), declared after it, binds the dark one — the `Button` primary precedent.
+It is a descendant selector, so it applies wherever a `data-theme="dark"`
+ancestor sits (a forced-dark card on a light page included). No mapped token was
+added and no hex is written in the stylesheet. `variant` changes no ARIA
+attribute, no label and no size.
+
+Used with: `showLabels={false}` on a band (the level card), or with the labels.
+
 ### Accessibility
 
 Track carries `role="progressbar"` with `aria-valuenow` (rounded `value`),
 `aria-valuemin=0`, `aria-valuemax=100`, and `aria-label` (the visible labels
-aren't wired as the name).
+aren't wired as the name). `variant` does not change any of these.
 
 ### Known Figma inconsistencies / decisions
 
-- **Fill token normalized to dark-flip.** Figma binds the fill to `Green/400`
-  (#60c680), which has **no matching mapped token** (`--mapped-surface-success-default`
-  is Green/500 #38b860). By explicit approval, uses the semantic success surface
-  so it dark-flips — visibly a touch darker than the raw swatch, and equal to
-  the `%` label colour.
+- **Fill token — CORRECTED at Gate 110.** Figma binds the fill to `Green/400`
+  (#60c680), which has **no matching mapped token**. By explicit approval the
+  default uses the semantic success surface instead. **This entry used to say
+  the fill "dark-flips" and that the surface is Green/500 `#38b860`. Both were
+  wrong:** `--mapped-surface-success-default` is `--alias-success-700`
+  (`#226e3a`) in `:root` **and** in `[data-theme="dark"]` (`globals.css`), so it
+  does not flip. It is visibly darker than the raw swatch in both themes and
+  only 2.42:1 on the dark track. The default's value is unchanged;
+  `variant="green"` is the option for a bar that has to read in both themes.
 - **Appearance variants deferred.** The raw `<ProgressBar>` atom has
   default/inverse/success appearances; the **default** appearance is `#44546f`
   (`color/background/neutral/bold/default`), which has **no token at all** in

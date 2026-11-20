@@ -1031,6 +1031,32 @@ function ProgressBarPercentDemo() {
   )
 }
 
+// variant="green" (Gate 110) — the fill that clears 3:1 on its own track in both themes.
+// Rows at 0 / 4 of 6 / 100 %, then the level-card context: a green bar on the blue
+// brand band, once in the page theme and once forced dark (`data-theme="dark"` on
+// the card — the mapped block redefines on that element, so both read side by side
+// whichever theme the page is in).
+function ProgressBarGreenDemo() {
+  const band: React.CSSProperties = { background: 'linear-gradient(0deg, var(--mapped-gradient-primary-from) 0%, var(--mapped-gradient-primary-to) 100%)', borderRadius: '12px', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }
+  const cardLabel: React.CSSProperties = { fontFamily: 'monospace', fontSize: '0.65rem', color: 'var(--mapped-text-on-color-heading)' }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '360px' }}>
+      <ProgressBar variant="green" size="m" value={0} current="0" total="6" ariaLabel="Level progress 0 of 6" />
+      <ProgressBar variant="green" size="m" value={(4 / 6) * 100} current="4" total="6" ariaLabel="Level progress 4 of 6" />
+      <ProgressBar variant="green" size="m" value={100} current="6" total="6" ariaLabel="Level progress 6 of 6" />
+      <ProgressBar variant="green" size="s" value={(4 / 6) * 100} current="4" total="6" ariaLabel="Level progress 4 of 6, small" />
+      <div style={band}>
+        <span style={cardLabel}>green on the blue band — page theme</span>
+        <ProgressBar variant="green" size="m" showLabels={false} value={(4 / 6) * 100} ariaLabel="Level progress 4 of 6, on the band" />
+      </div>
+      <div style={band} data-theme="dark">
+        <span style={cardLabel}>green on the blue band — forced dark</span>
+        <ProgressBar variant="green" size="m" showLabels={false} value={(4 / 6) * 100} ariaLabel="Level progress 4 of 6, on the band, dark" />
+      </div>
+    </div>
+  )
+}
+
 // Stepper progress bar (shows the current/total "1/4" readout)
 function ProgressBarStepperDemo() {
   const [current, setCurrent] = useState(1)
@@ -2907,7 +2933,7 @@ export default function App() {
 
       {/* ── Progress Bar ───────────────────────────────────────────── */}
       {tab === 'components' && (
-        <Section id="progress-bar" title="Progress Bar" description="Horizontal track, fill = success surface. Two versions: percentage-only, and a stepper with the current/total readout. Sizes S (caption) / M (body). Drag the controls to drive it.">
+        <Section id="progress-bar" title="Progress Bar" description="Horizontal track, fill = success surface. Two versions: percentage-only, and a stepper with the current/total readout. Sizes S (caption) / M (body). Drag the controls to drive it. variant=&quot;green&quot; swaps the fill for one that clears 3:1 on its track in both themes.">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', maxWidth: '400px' }}>
             <div>
               <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>Percentage only — sizes S &amp; M</div>
@@ -2916,6 +2942,10 @@ export default function App() {
             <div>
               <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>Stepper (current / total) — sizes S &amp; M</div>
               <ProgressBarStepperDemo />
+            </div>
+            <div>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>variant="green" (v2.17.0)</div>
+              <ProgressBarGreenDemo />
             </div>
           </div>
         </Section>

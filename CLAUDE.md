@@ -3365,6 +3365,94 @@ every blue / orange / green / purple case are identical.
 **No mutation proofs were run here.** Phase B runs them from `FOR-PHASE-B.md` in
 the hand-over.
 
+## Gate 110 DS — `ProgressBar variant="green"` (v2.17.0)
+
+Built on `main` at `5c58b77` (`v2.16.0`) and left uncommitted. Claude Code made
+no git writes. Release notes are in `CHANGELOG.md` v2.17.0, and the prop, token
+and contrast tables are in `docs/component-tokens.md` (Progress Bar). The
+precursor is Gate 109's Phase A stop, `D:\Claude\_handoffs\gate109-phaseA\REPORT.md`
+(§3 and its addendum); this build's report is
+`D:\Claude\_handoffs\gate110-ds-build\REPORT.md`. Flow 2's level card (App Guide
+`935:8514`) is the first consumer, in the MVP's Gate 109.
+
+### 0 · Decision and rulings (review thread, 20 Nov 2026; overturnable)
+
+| | ruling |
+|---|---|
+| Decision 54 = B | Teku, 20 Nov 2026: `ProgressBar` gains a fill option so the level card's bar reads in both themes |
+| R110-1 | `variant?: 'default' \| 'green'`, default `'default'` (the `CardSmartInsightsRow` vocabulary). `'default'` renders byte-identical markup and identical computed style to v2.16.0. `'green'` adds `mn-progress-bar--green` to the root and nothing else |
+| R110-2 | Light fill `--brand-green-600` (`#2d934d`, 3.48:1 on the `#f2f2f2` track). Dark fill `--brand-green-400` (`#60c680`, Figma's own binding, 7.12:1 on the `#262626` track) under `[data-theme="dark"]`. Track unchanged (`--mapped-surface-subtle-default`, the binding Figma uses too). **Recorded divergence: the light fill is one step darker than Figma's `Green/400`, which is 1.90:1 and fails WCAG 1.4.11.** The Decision 32A / v1.14.0 shape |
+| R110-3 | The `ProgressBar.css` comment (and the docs) that said the default fill "dark-flips" and is Green/500 were wrong. `--mapped-surface-success-default` is `--alias-success-700` (`#226e3a`) in `:root` AND in `[data-theme="dark"]`. Comment and docs only; the default's value did not move |
+| R110-4 | No other prop, no `tone`, no hex, no new mapped token |
+
+### 1 · Measured (re-derived, not carried from Gate 109)
+
+Fill against its own track, resolved through `globals.css` (`:root` / dark block):
+
+| fill | hex | light track `#f2f2f2` | dark track `#262626` |
+|---|---|---|---|
+| default (`--alias-success-700`) | `#226e3a` | 5.58 | **2.42** |
+| `--brand-green-400` (Figma) | `#60c680` | **1.90** | 7.12 |
+| `--brand-green-600` | `#2d934d` | **3.48** | 3.89 |
+
+Figma, `get_variable_defs` on `935:8514`: fill `Green/400` `#60c680`, track
+`surface/subtle/default` `#f2f2f2`, radii `Border Radius/round` 512 (track) and
+`Border Radius/md` 8 (fill). Both bindings agree with Gate 109's reading.
+
+The MVP renders one `ProgressBar` (`GoalDetailScreen.tsx:383`, size `m`, no
+`variant`; the top-up flow shows the same screen) plus `CardGoals`, which renders
+a `ProgressBar` internally (`PlansTab`). **Neither passes `variant`, so neither
+moves.** `CardGoals` was pinned too: its 24 renders contain a `ProgressBar`.
+
+### 2 · How it is built
+
+- `ProgressBar.tsx`: the `variant` prop and `ProgressBarVariant` (exported through
+  `src/components/ProgressBar/index.ts`). The class is added after the size class
+  and before `className`, so `className` still wins by order.
+- `ProgressBar.css`: two rules after `.mn-progress-bar__fill`.
+  `.mn-progress-bar--green .mn-progress-bar__fill` (0,2,0) binds the light fill;
+  `[data-theme="dark"] .mn-progress-bar--green .mn-progress-bar__fill` (0,3,0),
+  declared after it, binds the dark one. A descendant selector, so it follows any
+  `data-theme="dark"` ancestor: a forced-dark card on a light page gets the dark
+  fill (measured, below).
+- Showcase: a `variant="green"` row at 0 / 4 of 6 / 100 %, a small one, and the
+  bar on the blue brand band in the page theme and in a forced-dark card.
+
+### 3 · Pins (R97-6 / R102-4 model), taken BEFORE the first source edit
+
+| pin | cases | after the build |
+|---|---|---|
+| markup (sha256 of `renderToStaticMarkup`): every `ProgressBar` prop path, value edge cases, showcase renders, the MVP's two renders, 24 `CardGoals` renders | **183** (147 distinct hashes; two runs byte-identical) | **0 moved** |
+| computed style (headless Chromium, both themes, every element, every property, plus rects) | **183 × 2 = 366** pairs (two runs identical) | **0 moved** |
+
+New-prop cases, reported separately (10 cases × 2 themes): a green bar renders
+`rgb(45, 147, 77)` in light and `rgb(96, 198, 128)` in dark on an unchanged track
+(`rgb(242, 242, 242)` / `rgb(38, 38, 38)`); the default bar stays `rgb(34, 110, 58)`
+in both. Against the default, **the only computed property that differs on any
+element is the fill's `background-color`.** A green bar inside a `data-theme="dark"`
+ancestor on a light page renders the dark fill. Measured again in the live
+showcase at 375 wide, both themes, with no console error.
+
+The 183 markup pins are committed in `ProgressBar.green.test.tsx` (written before
+the edit, green on the untouched tree).
+
+### 4 · Counts
+
+| | v2.16.0 | v2.17.0 |
+|---|---|---|
+| tests / files | 1,367 / 86 | **1,568 / 87** (predicted 1,568 / 87 before the first post-edit run) |
+| component folders / CSS files | 58 / 68 | **58 / 68** (`check:css-registration` 68/68) |
+| `build:tokens` diff | — | **empty** |
+| `dist/index.js` / `dist/index.css` | 5,627,981 / 163,906 B | **5,628,168 / 164,086 B** (+187 / +180) |
+
+The 201 new tests are all in `ProgressBar.green.test.tsx`: 184 markup pins and 17
+behaviour tests. No existing test file was edited. **No mutation proofs were run
+here**; Phase B runs them from `FOR-PHASE-B.md` in the hand-over.
+
+**Baseline note.** `npx vitest run` measures **1,367** at v2.16.0, as the gate
+brief said. The v2.16.0 CHANGELOG and the Gate 108 section above state 1,366; one
+test is unaccounted for there, so figures in those two places are off by one.
+
 ## Known open items
 - **Heading font-size in source**: Figma composites wire `{fontSize.N}` (static), not a
   responsive token. Resolved at build time by mapping heading keys → responsive vars.

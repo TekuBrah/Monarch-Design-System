@@ -2,10 +2,22 @@ import './ProgressBar.css'
 
 export type ProgressBarSize = 's' | 'm'
 
+/**
+ * `default` — the success surface (`--mapped-surface-success-default`), exactly as
+ * v2.16.0. `green` — a fill that clears 3:1 against its own track in BOTH themes
+ * (Gate 110, Decision 54 = B): `--brand-green-600` in light, `--brand-green-400`
+ * (Figma's own binding) in dark. Built for a bar sitting on a card such as the
+ * level card; the default's `#226e3a` is only 2.42:1 on the dark track.
+ */
+export type ProgressBarVariant = 'default' | 'green'
+
 export interface ProgressBarProps {
   /** Fill amount, 0–100. Drives the bar width and the default `%` label. */
   value: number
   size?: ProgressBarSize
+  /** Fill colour. Default `'default'` renders exactly as before; `'green'` adds
+   *  `mn-progress-bar--green` and nothing else. */
+  variant?: ProgressBarVariant
   /** Show the label row above the bar (percentage + current/total). Default true. */
   showLabels?: boolean
   /** Overrides the left `%` label. Defaults to `${Math.round(value)}%`. */
@@ -22,6 +34,7 @@ export interface ProgressBarProps {
 export function ProgressBar({
   value,
   size = 's',
+  variant = 'default',
   showLabels = true,
   percentageLabel,
   current,
@@ -43,7 +56,12 @@ export function ProgressBar({
   const fallbackLabel = readoutText ? `${pctText}, ${readoutText}` : pctText
 
   return (
-    <div className={['mn-progress-bar', `mn-progress-bar--${size}`, className].filter(Boolean).join(' ')} id={id}>
+    <div
+      className={['mn-progress-bar', `mn-progress-bar--${size}`, variant === 'green' && 'mn-progress-bar--green', className]
+        .filter(Boolean)
+        .join(' ')}
+      id={id}
+    >
       {showLabels && (
         <div className="mn-progress-bar__labels">
           <span className={`mn-progress-bar__pct ${pctType}`}>

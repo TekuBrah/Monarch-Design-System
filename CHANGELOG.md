@@ -3,6 +3,48 @@
 All notable changes to `@monarch/design-system`.
 
 ---
+## v2.17.0
+
+Gate 110 DS (build). `ProgressBar` gains a fill option for Flow 2's level card, whose
+bar must read in both themes (Teku's Decision 54 = B, 20 Nov 2026). One additive
+prop on one component, a minor release. **No default render changes:** the 183
+pinned v2.16.0 markup paths (every `ProgressBar` prop path, the showcase and MVP
+renders, and the 24 `CardGoals` renders that contain a `ProgressBar`) are
+byte-identical, and the computed style (headless Chromium, both themes, every
+element, every property, plus rects) is identical in all 366 case × theme pairs.
+No token value moved, no mapped token was added, no hex was written. The rulings,
+the measurements and the Figma read are in CLAUDE.md's Gate 110 section.
+
+### Added
+
+- **`ProgressBar` `variant?: 'default' | 'green'`** (R110-1), default `'default'`.
+  `'green'` adds `mn-progress-bar--green` to the root (after the size class,
+  before `className`) and nothing else; `role` and every `aria-*` are unchanged.
+  The fill binds `--brand-green-600` (`#2d934d`) in light and `--brand-green-400`
+  (`#60c680`, Figma's own binding) under `[data-theme="dark"]` (R110-2), the
+  `Button` primary precedent. The track is unchanged. Fill against its own track:
+  **3.48:1** light, **7.12:1** dark (the default's `#226e3a` is 2.42:1 on the dark
+  track). `ProgressBarVariant` is exported.
+- Showcase: a `variant="green"` row in Progress Bar at 0 / 4 of 6 / 100 %, plus the
+  green bar on the blue brand band in the page theme and forced dark.
+- 201 tests in one new file, `ProgressBar.green.test.tsx`: the 183 v2.16.0 markup
+  pins (plus a list-completeness check) and 17 behaviour tests. The suite goes
+  from 1,367 to **1,568** tests, in **87** files.
+
+### Recorded divergence from Figma (light only)
+
+- The light fill is `Green/600`, one ramp step darker than Figma's `Green/400`:
+  Figma's value is 1.90:1 on its own track and fails WCAG 1.4.11 (3:1). Dark matches
+  Figma. The Decision 32A / v1.14.0 shape; moving the design is Teku's call.
+
+### Corrected
+
+- **`ProgressBar.css` and `docs/component-tokens.md` said the default fill
+  "dark-flips" and is Green/500.** It does not, and it is not:
+  `--mapped-surface-success-default` is `--alias-success-700` (`#226e3a`) in
+  `:root` and in `[data-theme="dark"]` (R110-3). Comment and docs only; the
+  default's value is unchanged.
+
 ## v2.16.0
 
 Gate 108 DS (build). The parts Flow 2 (Monarch Academy) needs: ten glyphs, a

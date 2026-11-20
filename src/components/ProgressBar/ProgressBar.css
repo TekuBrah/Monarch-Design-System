@@ -48,8 +48,30 @@
 .mn-progress-bar__fill {
   height: 100%;
   /* Figma binds the fill to Green/400 (#60c680, no mapped token); by approval this
-     uses the semantic success surface (Green/500) so it dark-flips — visibly a touch
-     darker than the raw Figma swatch, and equal to the % label colour. */
+     uses the semantic success surface so it carries a mapped token. CORRECTED at
+     Gate 110: this does NOT dark-flip, and it is not Green/500. It is
+     --alias-success-700 (#226e3a) in :root AND in [data-theme="dark"] — a touch
+     darker than the raw Figma swatch in light, and only 2.42:1 on the dark track.
+     The default's value is unchanged; `variant="green"` below is the fix for a bar
+     that must read in both themes. */
   background: var(--mapped-surface-success-default);
   border-radius: var(--brand-scale-200); /* 8px = border-radius/md */
+}
+
+/* variant="green" (Gate 110, Decision 54 = B). One ramp step per theme, because no
+   single brand green clears 3:1 against its own track in both with Figma's look:
+   light  --brand-green-600 #2d934d on the #f2f2f2 track = 3.48:1
+          (Figma's Green/400 is 1.90:1 there and fails WCAG 1.4.11; this fill is one
+          step darker than Figma — a recorded divergence, the v1.14.0 shape);
+   dark   --brand-green-400 #60c680 on the #262626 track = 7.12:1
+          (Figma's own binding).
+   The track is unchanged. The dark rule is a plain descendant selector under
+   [data-theme="dark"] (the Button primary precedent), (0,3,0) over the light
+   rule's (0,2,0), and declared after it. */
+.mn-progress-bar--green .mn-progress-bar__fill {
+  background: var(--brand-green-600);
+}
+
+[data-theme="dark"] .mn-progress-bar--green .mn-progress-bar__fill {
+  background: var(--brand-green-400);
 }
