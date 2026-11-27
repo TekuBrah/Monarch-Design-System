@@ -1,0 +1,54 @@
+/* ChatBubble — Gate 115 (G93). casestudy_02 `chat` set (1266:14416 Received,
+   1266:14418 Sent) and its uses on 1266:14410–14412.
+
+   Bound in Figma:
+     padding  Scale/300 (12) vertical, Scale/400 (16) horizontal
+     radius   Border Radius/md (8) on three corners; the fourth is square
+     shadow   Dropshadow_subtlest (0 0 10 #00000008) = --shadow-subtlest
+     text     body/sm
+   sent      fill surface/primary/default, text text/on-color/body
+   received  fill Slate/50 → the new --mapped-surface-neutral-tint (R115-T1),
+             text text/default/default
+
+   THE SQUARE CORNER is an instance override, not the set's: both main
+   components are rounded on all four corners. Every sent use squares the
+   bottom-right and the first received use squares the bottom-left; the second
+   received bubble on 1266:14410 squares the TOP-left and binds its bottom-left
+   radius to `Border Width/lg` — a Figma inconsistency, recorded in the Gate
+   115 report, not followed. */
+.mn-chat-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-200); /* 8px — Figma 1266:14410's text → card gap */
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--brand-scale-300) var(--brand-scale-400); /* 12px 16px */
+  border-radius: var(--brand-scale-200); /* 8px = border-radius/md */
+  box-shadow: var(--shadow-subtlest);
+  overflow-wrap: anywhere;
+}
+
+/* Sent: hugs its text, capped at 75% of the thread, pushed to the end.
+   75% is a LAYOUT FRACTION, not a token: Figma draws the sent bubble 253 and
+   257 wide in a 343 column (73.8% / 74.9%); 75% renders 257.25 there. The
+   auto margin works in a block or a column-flex thread alike. */
+.mn-chat-bubble--sent {
+  width: fit-content;
+  max-width: 75%;
+  margin-left: auto;
+  border-bottom-right-radius: 0;
+  background: var(--mapped-surface-primary-default);
+  color: var(--mapped-text-on-color-body);
+}
+
+/* Received: Figma draws every received bubble 323 wide in a 343 column
+   whatever its content (one line or a 740-tall card), i.e. the thread less
+   Scale/500 (20). A layout expression of one token, the Sheet max-height
+   pattern — not a curve-fit between scale steps. */
+.mn-chat-bubble--received {
+  width: calc(100% - var(--brand-scale-500));
+  margin-right: auto;
+  border-bottom-left-radius: 0;
+  background: var(--mapped-surface-neutral-tint);
+  color: var(--mapped-text-default-default);
+}

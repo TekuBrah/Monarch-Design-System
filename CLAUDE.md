@@ -3453,6 +3453,127 @@ here**; Phase B runs them from `FOR-PHASE-B.md` in the hand-over.
 brief said. The v2.16.0 CHANGELOG and the Gate 108 section above state 1,366; one
 test is unaccounted for there, so figures in those two places are off by one.
 
+## Gate 115 DS — Flow 3 (Monarch Steward) parts: `ai` header tone, PromptChip, ChatBubble (v2.18.0)
+
+Built on `main` at `17972f2` (`v2.17.0`). Phase A prototyped every edit in a
+census copy (`D:\Claude\_handoffs\gate115-ds-phaseA\census\proto`) and wrote
+`proto-final.diff`; the build applies it. Claude Code made no git writes.
+Release notes are in `CHANGELOG.md` v2.18.0, the props and token tables in
+`docs/component-tokens.md` (Overlay Header — `tone`, Prompt Chip, Chat Bubble,
+Mapped tints). Gaps G91–G93 (numbered by the review thread; the MVP register
+enters them at the MVP build gate). The Phase A report is
+`D:\Claude\_handoffs\gate115-ds-phaseA\REPORT.md`.
+
+### 0 · Decisions and rulings
+
+| | ruling |
+|---|---|
+| Decision 74 = AB | Teku, 26 Nov 2026. The Steward sheet keeps the centred `OverlayHeader` (Gate 73-B's fixed side tracks) with the Monarch mark before the title, on the drawn gradient. Figma draws it left-aligned; that is overridden. So G91 is a tone, not an alignment |
+| Decision 71 = S, 72 = U | No mic, so no `keyboard_voice`; no ETF / DCA rows, so no 32px coloured glyphs. G94 is reserved and unused |
+| Decision 68 = L | "Monarch Steward"; the gradient stays as brand styling. The code name `ai` follows `InlineMessage tone="ai"` / `IconObject color="ai"` and is never shown to a user |
+| R115-T1 | The raw tints get mapped tokens. Light = Figma's bindings; dark proposed from the palette, measured, "Teku to rebind in Figma" |
+| R115-T2 | Additive only. Omitted props render byte-identically to v2.17.0, proven by pins taken at the v2.17.0 tag |
+| R115-T3 | Gate 115 is this DS gate; the retrofit series takes later numbers (register `2bd`, MVP-side) |
+
+### 1 · What Figma says — do not re-derive
+
+- **The header gradient is `InlineMessage tone="ai"`'s, exactly**: `Blue/400`
+  2.404% → `Blue/500` 28.942% → `Violet/500`, 90deg, all bound. Not the FAB's
+  (`IconObject color="ai"`: 132.61deg, 7.662 / 27.411 / 78.849%). One gradient,
+  two consumers; a test asserts the two CSS declarations are equal.
+- **Mark → title gap is `Scale/200` (8)**, where 249:177 uses `Scale/100` (4).
+  The `ai` tone sets 8.
+- **The chip and bubble are authored only in the case-study section 1266:14407**
+  (`chips_prompt` main 1087:11908; `chat` set 1266:14416 / 14418). Neither exists
+  in the DS file.
+- **The chip main component's own fill (`surface/page` + `border/default`) is
+  used by no instance.** Tinted instances override the fill to `Blue/50` /
+  `Green/100`; outline instances remove the fill and override border and text to
+  primary.
+- **Both `chat` main components are rounded on all four corners.** The square
+  corner is an instance override: sent bottom-right; received bottom-left. The
+  second received bubble on 1266:14410 squares the top-left and binds the
+  bottom-left radius to `Border Width/lg` — inconsistent, not followed.
+- **Source B's variable VALUES are stale** (`surface/primary/default` and
+  `text/primary/default` resolve `#046eff`; the repo's are `#0358cc`). Bind names,
+  take values from this repo (Gate 66 §2).
+
+### 2 · How it is built
+
+- **OverlayHeader `tone`.** One modifier class; every `ai` rule is a descendant
+  rule under it. No `ai` rule declares display, grid columns, padding, alignment,
+  width or height (asserted), so centring is R2's, untouched. The focus ring
+  swaps to `--mapped-border-on-color`: the default primary ring is 1.26:1 on the
+  gradient at the close control (the G79 lesson).
+- **Sheet** passes `headerTone` and `headerTitleLeading` through.
+  `headerTitleLeading` is NOT `headerIconLeft`: that maps to the leading slot at
+  the left edge (Gate 73-B); Modal's `headerIconLeft` maps to `titleLeading`.
+- **PromptChip.** `tint`'s class is emitted only for `tinted`, so an outline chip
+  hashes identically whatever `tint` says (the R92D-13 shape).
+- **ChatBubble.** Sent `max-width: 75%` is a layout fraction (Figma 253 / 257 of
+  343 → 73.8 / 74.9%; 75% = 257.25). Received is `calc(100% - --brand-scale-500)`
+  (= 323 of 343). Both recorded as layout expressions, not tokens.
+- **Tokens.** Three entries added to `Mapped/Light.json` and `Dark.json`
+  (`surface.primary.tint`, `surface.success.tint`, a new `surface.neutral.tint`),
+  then `npm run build:tokens`: 6 lines in `globals.css`, 3 in `mapped.ts`, nothing
+  else. **A Token Studio re-export drops them** (Figma has no such variables yet);
+  re-apply by hand, as with `kind`.
+
+### 3 · Pins (R115-T2)
+
+| pin | existing | moved |
+|---|---|---|
+| every `render()` / `rerender()` in the suite (census capture shim) | 1,039 in 85 files | **0**, 0 lost |
+| static markup from `dist`: OverlayHeader matrix (96 + 1 + 4 showcase) and every exported component's default render (incl. 12 that throw) | 166 | **0** |
+| committed in the new tests: OverlayHeader 97, Sheet 8 | 105 | **0** |
+
+`tone="default"` equals the pin in all 96 matrix cases; `tone="ai"` moves all 97
+and only by the modifier class.
+
+### 4 · Measured (headless Chromium, built showcase, both themes)
+
+- `ai` header 375 × 64 and 430 × 64; title-group centre offset **0.000** at both;
+  mark 24 × 24, gap 8; title, mark and close `rgb(255, 255, 255)`; keyboard focus
+  ring `solid 2px rgb(255, 255, 255)` offset 2. Default-tone header unchanged
+  (`rgb(54, 60, 67)` light / `rgb(207, 213, 220)` dark, gap 4).
+- Chips at 1280: one line 30 tall, the wrapping one 50; at 375 in the sheet 26
+  (responsive `body/sm` line height). Pointer press leaves no ring.
+- Bubbles in a 343 thread: sent 257.25 (end), received 323 (start, 20 to the
+  right); radii `8 8 0 8` / `8 8 8 0`; shadow `rgba(0,0,0,0.03) 0 0 10px`.
+- Dark fills: chips `rgb(2, 44, 102)` / `rgb(22, 74, 38)`, received
+  `rgb(54, 60, 67)`; text `rgb(207, 213, 220)`.
+
+### 5 · Counts
+
+| | v2.17.0 | v2.18.0 |
+|---|---|---|
+| tests / files | 1,568 / 87 | **1,731 / 92** |
+| component folders / CSS files | 58 / 68 | **60 / 70** (70/70 registered) |
+| mapped tokens | — | **+3** (light and dark) |
+| `build:tokens` diff after the JSON edit | — | **6 + 3 lines, then idempotent** |
+| `dist/index.js` / `dist/index.css` | 5,628,168 / 164,086 B | **5,629,593 / 166,637 B** |
+
+**Phase A mutations** (census, driver in the hand-over): a negative control (typechecked, ran 22/22, NO PROOF), then 43 PROOFs — one per new prop arm, the tone, and each token mapping (light and dark). Three planned mutations (M10, M20, M30) did not typecheck (each orphaned a variable) and were refused by the driver; type-valid substitutes S10, S20, S30 proved. Every restore sha256-identical, every re-run green, the tree digest equal at start and end.
+
+### Gate 115 rulings (review thread, 27 Nov 2026; overturnable)
+
+- R115-T1: the three drawn raw tints get mapped semantic tokens, light and dark; the MVP never binds a raw brand token.
+- R115-T2: additive only; omitted new props render byte-identically to v2.17.0 (pins: 1,039 suite renders and 166 static paths, 0 moved).
+- R115-T3: gate numbers follow when a gate opens: 114 = the Flow 3 investigation, 115 = this DS gate; the retrofit series (register 2bb's provisional 114-116) takes later numbers.
+- R115-1 (F1): the three new token names are added by hand to design-tokens/Mapped/Light.json and Dark.json. No existing value moves; the light values are Figma's own bindings. This is a recorded exception to "design-tokens/** is never hand-edited" (the kind precedent). Teku owes the three variables in Figma; until then a Token Studio re-export drops them, so re-add them on any re-export.
+- R115-2 (F2): dark tints are the 800 steps (#022c66, #164a26, #363c43): text passes (9.14 / 6.96 / 7.54) and the fills stay visible on the dark panel. Proposed values; Teku rebinds in Figma.
+- R115-3 (F3): names --mapped-surface-primary-tint, --mapped-surface-success-tint, and a new family --mapped-surface-neutral-tint.
+- R115-4 (F4): the ai header title ships as drawn and fails AA: worst 4.00:1 at 375, 4.11:1 at 430 (needs 4.5). Recorded as gap G96, owed to the DS round with Teku's Figma colours (the G78 / G79 / G81 precedent; InlineMessage tone="ai" shares the stops and moves with any fix).
+- R115-5 (F5): the focus ring inside the ai tone is the on-colour ring (worst 3.15:1); the DS primary ring would be 1.26:1.
+- R115-6 (F6): PromptChip has no hover or pressed state (none drawn; touch-first, no sticky hover); a :focus-visible ring only.
+- R115-7 (F7): PromptChip props variant 'tinted' | 'outline', tint 'blue' | 'green' (tinted only), sizing 'hug' | 'fill' (Field's word); defaults tinted / blue / hug.
+- R115-8 (F8): ChatBubble widths: sent hugs to max-width 75%, right-aligned; received calc(100% - --brand-scale-500), left-aligned. No width prop.
+- R115-9 (F9): ChatBubble child gap 8; a consumer needing 16 wraps its children.
+- R115-10 (F10): the mark-to-title gap is 8 in the ai tone only; the default tone keeps 4.
+- R115-11 (F11): Sheet props headerTone and headerTitleLeading (headerIconLeft keeps mapping to the leading slot).
+- R115-12 (F12): PromptChip renders 30 tall on desktop and 26 at 375 against Figma's 28, because the DS border sits outside the box (the same family as G70); no inset-shadow border idiom.
+- Found: G95 = dark --mapped-border-default equals the dark elevation surface #262626 (1.00:1), so border/default is invisible on dark sheets and cards (DS round). The second received bubble on 1266:14410 squaring the wrong corner is a Figma tidy-up owed by Teku, not followed. The showcase's sideways scroll at 375 is the existing hygiene item.
+
 ## Known open items
 - **Heading font-size in source**: Figma composites wire `{fontSize.N}` (static), not a
   responsive token. Resolved at build time by mapping heading keys → responsive vars.

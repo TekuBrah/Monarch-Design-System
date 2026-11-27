@@ -116,3 +116,57 @@
    `Header` / `Icon right` / `Icon left` — it models no interaction state at
    all, and CLAUDE.md's standing rule is that a state Figma does not define is
    never added silently. Adding one is a question for Teku, not a default. */
+
+/* ── Tone: ai (Gate 115, G91) ────────────────────────────────────────────────
+   casestudy_02 `Header` in the Monarch Steward sheet (1266:14409–14412; the
+   main frame's header 1085:13258). Every value is BOUND in Figma:
+     fill   Blue/400 2.404%  →  Blue/500 28.942%  →  Violet/500, left to right
+     title  text/on-color/heading      controls  icon/primary/on-color
+     mark → title gap  Scale/200 (8px)
+   The fill is the same three stops, angle and positions as
+   `InlineMessage tone="ai"` (Gate 73), composed from the same --brand-*
+   primitives for the same reason: Figma has no gradient style or variable
+   for it, so a pipeline token would be a token Figma does not have.
+   Theme-invariant by construction (--brand-* never flips; the three on-colour
+   tokens are white in both themes), so there is no dark block.
+
+   DECISION 74 = AB: Figma draws this header LEFT-aligned; Teku ruled it keeps
+   the centred title (R2's fixed side tracks, untouched here) with the mark in
+   `titleLeading`. Nothing below touches the grid or the side tracks.
+
+   CONTRAST, MEASURED (Gate 115): white on Blue/400 3.34, Blue/500 4.49,
+   Violet/500 3.03. Under a centred "Monarch Steward" group the worst point is
+   4.00 at 375 and 4.11 at 430, under 4.5 for this 16px semibold title — the
+   same open item as InlineMessage's ai banner (Gate 73). Recorded, not fixed
+   (Ruling A). The close glyph's worst point is 3.22 (>= 3.0, 1.4.11). */
+.mn-overlay-header--ai {
+  background: linear-gradient(
+    90deg,
+    var(--brand-blue-400)   2.404%,
+    var(--brand-blue-500)   28.942%,
+    var(--brand-violet-500) 100%
+  );
+  /* Slot content (a consumer's `leading` / `trailing` / `titleLeading` glyph)
+     inherits the on-colour through currentColor. */
+  color: var(--mapped-icon-primary-on-color);
+}
+
+.mn-overlay-header--ai .mn-overlay-header__title-group {
+  gap: var(--brand-scale-200); /* 8px — Figma Scale/200 (the default tone keeps Scale/100) */
+}
+
+.mn-overlay-header--ai .mn-overlay-header__title {
+  color: var(--mapped-text-on-color-heading);
+}
+
+.mn-overlay-header--ai .mn-overlay-header__control {
+  color: var(--mapped-icon-primary-on-color);
+}
+
+/* The default ring (--mapped-border-primary-default, #046eff) is 1.26:1 on
+   this gradient at the close control's position — invisible. White is 3.15
+   at its worst point (>= 3.0). The G79 lesson: a ring is judged on the
+   surface it sits on. Specificity (0,3,0) beats the default rule's (0,2,0). */
+.mn-overlay-header--ai .mn-overlay-header__control:focus-visible {
+  outline-color: var(--mapped-border-on-color);
+}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import './Sheet.css'
 import { Blanket } from '../Blanket'
 import { OverlayHeader } from '../OverlayHeader'
+import type { OverlayHeaderTone } from '../OverlayHeader'
 
 export interface SheetProps {
   /** Controlled open state. */
@@ -30,6 +31,16 @@ export interface SheetProps {
   onBack?: () => void
   /** Accessible name for the back control. */
   backLabel?: string
+  /** Gate 115 (G91). A node centred WITH the title, immediately before it —
+   *  `OverlayHeader.titleLeading`, the slot `Modal.headerIconLeft` already
+   *  maps to. Distinct from `headerIconLeft`, which is the LEADING SLOT at the
+   *  header's left edge. The Monarch Steward sheet puts its mark here
+   *  (Decision 74 = AB). Like the other header slots, supplying it alone
+   *  renders the header region. */
+  headerTitleLeading?: React.ReactNode
+  /** Gate 115 (G91). Passed to `OverlayHeader.tone`. Omitted, the header
+   *  renders exactly as before. `'ai'` is the Steward gradient header. */
+  headerTone?: OverlayHeaderTone
   /** Optional node on the right of the header, rendered BEFORE the ✕ — the
    *  same position `HeaderDefault` gives `actionLabel`/`onAction`. */
   headerAction?: React.ReactNode
@@ -115,6 +126,8 @@ export function Sheet({
   onClose,
   title,
   headerIconLeft,
+  headerTitleLeading,
+  headerTone,
   onBack,
   backLabel,
   headerAction,
@@ -153,7 +166,8 @@ export function Sheet({
   // be a silent no-op.
   // `onBack` joins the derivation for the same reason the other three are in
   // it: supplying only a back control must not be a silent no-op.
-  const hasHeader = Boolean(title || headerIconLeft || headerAction || onBack)
+  // Gate 115: `headerTitleLeading` joins for the same reason.
+  const hasHeader = Boolean(title || headerIconLeft || headerTitleLeading || headerAction || onBack)
 
   if (import.meta.env.DEV && isOpen && !title?.trim() && !ariaLabel?.trim()) {
     // Fail loud on the COMPUTED name, not on prop presence. A type can only
@@ -260,6 +274,8 @@ export function Sheet({
           <OverlayHeader
             title={title}
             titleId={titleId}
+            titleLeading={headerTitleLeading}
+            tone={headerTone}
             leading={headerIconLeft}
             trailing={headerAction}
             onBack={onBack}

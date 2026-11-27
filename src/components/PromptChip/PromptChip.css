@@ -1,0 +1,79 @@
+/* PromptChip — Gate 115 (G92). casestudy_02 `chips_prompt`, main 1087:11908;
+   instances on 1266:14409 (tinted, full width) and 1266:14410 (outline, hug).
+
+   Every drawn value is bound:
+     padding  Scale/100 (4) vertical, Scale/300 (12) horizontal
+     radius   Border Radius/md (8)       border  Border Width/xs (1)
+     label    body/sm                    gap     Scale/100 (4)
+   tinted   fill Blue/50 | Green/100 → the new --mapped-surface-primary-tint /
+            --mapped-surface-success-tint (R115-T1), border/default,
+            text/default/default
+   outline  no fill, border/primary/default, text/primary/default
+
+   HEIGHT: Figma's stroke is INSIDE, so a one-line chip is 28 there. The DS
+   draws borders outside the content box (Field 60 vs 58, Button 30 vs 28,
+   CardSmartInsightsRow 58 vs 56), so this chip is the content + 2px. At
+   375 the body/sm line height is the responsive mobile value, so the measured
+   heights are recorded in the Gate 115 report rather than asserted here. */
+.mn-prompt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brand-scale-100); /* 4px */
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--brand-scale-100) var(--brand-scale-300); /* 4px 12px */
+  border: var(--brand-scale-25) solid transparent;
+  border-radius: var(--brand-scale-200); /* 8px = border-radius/md */
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The label wraps (Figma: one tinted chip is two lines, 48 tall). A long
+   unbroken word wraps too rather than overflowing the chip. */
+.mn-prompt-chip__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* sizing='fill' — the full width of the container. Declared after the base
+   rule at equal specificity (0,1,0), so source order wins (the `sizing`
+   convention). `flex` keeps the label left-aligned in the wider box. */
+.mn-prompt-chip--fill {
+  display: flex;
+  width: 100%;
+}
+
+/* === Variant: tinted === */
+.mn-prompt-chip--tinted {
+  border-color: var(--mapped-border-default);
+  color: var(--mapped-text-default-default);
+}
+
+.mn-prompt-chip--tinted.mn-prompt-chip--blue {
+  background: var(--mapped-surface-primary-tint);
+}
+
+.mn-prompt-chip--tinted.mn-prompt-chip--green {
+  background: var(--mapped-surface-success-tint);
+}
+
+/* === Variant: outline ===
+   Text and border are one ramp step apart on purpose (Gate 36): the text
+   family moved to Primary/600 for AA, the border family stayed. */
+.mn-prompt-chip--outline {
+  border-color: var(--mapped-border-primary-default);
+  background: transparent;
+  color: var(--mapped-text-primary-default);
+}
+
+/* === Focus (keyboard only) ===
+   The DS ring (Button, ToggleChip, CardSmartInsightsRow). The 2px offset puts
+   it on the surface around the chip, where it measures 4.49 light / 3.37 dark
+   on the sheet panel. No hover or pressed state: Figma draws none (fork F6). */
+.mn-prompt-chip:focus-visible {
+  outline: var(--brand-scale-50) solid var(--mapped-border-primary-default);
+  outline-offset: var(--brand-scale-50);
+}

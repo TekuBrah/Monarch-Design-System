@@ -6530,3 +6530,110 @@ Teku chooses darker stops in Figma.
 - **No live region.** It is usually present at render, and a live region would
   announce static content as news. A consumer inserting one in response to an
   event wraps it in its own `role="status"`; `Toast` is the transient component.
+
+## Overlay Header — `tone` (Gate 115)
+
+**Added v2.18.0, Gate 115 (G91).** `OverlayHeader` (Figma `<header>` 249:177,
+Gate 73-B) had no documented entry here; this section records only the `tone`
+prop. The Steward sheet's header is a case-study instance (`casestudy_02`
+1266:14409–14412; the main frame's header 1085:13258), every value bound.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `tone` | `'default' \| 'ai'` | — | Omitted or `'default'`: no class, the v2.17.0 header. `'ai'`: `mn-overlay-header--ai` |
+
+| Part | `default` | `ai` | Figma (Steward header) |
+|---|---|---|---|
+| fill | none | `linear-gradient(90deg, --brand-blue-400 2.404%, --brand-blue-500 28.942%, --brand-violet-500 100%)` | `Blue/400` 2.404% → `Blue/500` 28.942% → `Violet/500`, left to right |
+| title | `--mapped-text-default-default` | `--mapped-text-on-color-heading` | `text/on-color/heading`, `body/m-semibold` |
+| controls, slot content | `--mapped-icon-default-default` | `--mapped-icon-primary-on-color` | `icon/primary/on-color` |
+| focus ring | `--mapped-border-primary-default` | `--mapped-border-on-color` | not drawn (DS baseline) |
+| `titleLeading` → title gap | `--brand-scale-100` (4) | `--brand-scale-200` (8) | `Scale/200` |
+| alignment | centred | **centred** | **left** — Decision 74 = AB overrides it |
+
+The gradient is the same composition as `InlineMessage tone="ai"` (a test asserts
+the two declarations are equal). Theme-invariant, so there is no dark block.
+
+**Contrast (measured, Gate 115).** Title: white on Blue/400 3.34, Blue/500 4.49,
+Violet/500 3.03; worst point under a centred "Monarch Steward" 4.00 at 375, 4.11 at
+430 — under 4.5. Recorded, not fixed (Ruling A). Close glyph worst 3.22 (≥ 3).
+Focus ring: the default primary ring would be 1.26 on this gradient; the on-colour
+ring is 3.15 at its worst.
+
+**`Sheet` pass-through.** `headerTone` → `OverlayHeader.tone`;
+`headerTitleLeading` → `OverlayHeader.titleLeading` (centred with the title), and
+supplying it alone renders the header region. `headerIconLeft` keeps mapping to the
+leading slot.
+
+## Prompt Chip
+
+**Added v2.18.0, Gate 115 (G92).** `casestudy_02` `chips_prompt`, main
+component 1087:11908, authored inside the case-study section 1266:14407 (not a
+DS-file component). Instances: tinted on 1266:14409, outline on 1266:14410.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` | — | Required; the button's accessible name |
+| `variant` | `'tinted' \| 'outline'` | `'tinted'` | |
+| `tint` | `'blue' \| 'green'` | `'blue'` | `tinted` only; no class is emitted on `outline` |
+| `sizing` | `'hug' \| 'fill'` | `'hug'` | `fill` = `width: 100%` |
+| `onClick` | `() => void` | — | |
+
+| Part | Token | Figma |
+|---|---|---|
+| padding | `--brand-scale-100` / `--brand-scale-300` | `Scale/100` / `Scale/300` |
+| border, radius | `--brand-scale-25`, `--brand-scale-200` | `Border Width/xs`, `Border Radius/md` |
+| label | `.type-body-sm` | `body/sm` |
+| tinted · border / text | `--mapped-border-default` / `--mapped-text-default-default` | `border/default` / `text/default/default` |
+| tinted · blue fill | `--mapped-surface-primary-tint` | `Blue/50` |
+| tinted · green fill | `--mapped-surface-success-tint` | `Green/100` |
+| outline · border / text | `--mapped-border-primary-default` / `--mapped-text-primary-default` | `border/primary/default` / `text/primary/default` |
+| outline · fill | none | none |
+| focus | `--brand-scale-50` solid `--mapped-border-primary-default`, offset `--brand-scale-50` | not drawn |
+
+- **No hover or pressed state.** Figma draws none (fork F6 in the Gate 115 report).
+- **Height.** Figma's stroke is inside (28 / 48); the DS border is outside, so the
+  chip measures 30 / 50 at desktop and 26 at 375, where `body/sm`'s line height is
+  the responsive mobile value.
+- **The main component's own fill** (`surface/page`, `border/default`) is used by
+  no instance and is not built.
+- In dark, `--mapped-border-default` is the sheet panel's `#262626`; the tinted
+  border is invisible there and the fill carries the shape.
+
+## Chat Bubble
+
+**Added v2.18.0, Gate 115 (G93).** `casestudy_02` `chat` set (`Type=Received`
+1266:14416, `Type=Sent` 1266:14418), authored inside the case-study section, and
+its uses on 1266:14410–14412.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `side` | `'sent' \| 'received'` | — | Required |
+| `children` | `ReactNode` | — | Text, or composed content (a card, legend rows, a donut) |
+
+| Part | `sent` | `received` | Figma |
+|---|---|---|---|
+| fill | `--mapped-surface-primary-default` | `--mapped-surface-neutral-tint` | `surface/primary/default` / `Slate/50` |
+| text | `--mapped-text-on-color-body` | `--mapped-text-default-default` | `text/on-color/body` / `text/default/default` |
+| square corner | bottom-right | bottom-left | instance overrides; both main components are all-round |
+| width | `fit-content`, `max-width: 75%`, end-aligned | `calc(100% - --brand-scale-500)`, start-aligned | 253 / 257 and 323 in a 343 column |
+| padding | `--brand-scale-300` / `--brand-scale-400` | same | `Scale/300` / `Scale/400` |
+| radius | `--brand-scale-200` | same | `Border Radius/md` |
+| shadow | `--shadow-subtlest` | same | `Dropshadow_subtlest` |
+| child gap | `--brand-scale-200` | same | 8 on 1266:14410 (16 on 1266:14412 — fork F9) |
+
+No role, never focusable; the consumer's thread (`role="log"`) owns order and
+announcement. The second received bubble on 1266:14410 squares its top-left and
+binds its bottom-left radius to `Border Width/lg` — a Figma inconsistency, not
+followed.
+
+## Mapped tints (Gate 115, R115-T1)
+
+| Token | Light | Dark | Source |
+|---|---|---|---|
+| `--mapped-surface-primary-tint` | `{Primary.50}` `#e6f1ff` | `{Primary.800}` `#022c66` | light = Figma `Blue/50`; dark **proposed** |
+| `--mapped-surface-success-tint` | `{Success.100}` `#d7f1df` | `{Success.800}` `#164a26` | light = Figma `Green/100`; dark **proposed** |
+| `--mapped-surface-neutral-tint` | `{Neutral.50}` `#f3f5f7` | `{Neutral.800}` `#363c43` | light = Figma `Slate/50`; dark **proposed** |
+
+Dark values are proposals: Figma's brand collection has one mode. Teku rebinds them
+in Figma; until then a Token Studio re-export drops all three (the `kind` precedent).

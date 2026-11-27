@@ -35,6 +35,7 @@ import { Tabs } from '@monarch/design-system'
 import { ButtonGroup } from '@monarch/design-system'
 import { FilterChip } from '@monarch/design-system'
 import { ToggleChip } from '@monarch/design-system'
+import { PromptChip, ChatBubble } from '@monarch/design-system'
 import { Link } from '@monarch/design-system'
 import { Breadcrumbs } from '@monarch/design-system'
 import { Loader } from '@monarch/design-system'
@@ -1159,6 +1160,27 @@ function OverlayHeaderDemo() {
           />
         </div>
       </div>
+      {/* Gate 115 (G91) — tone="ai", the Monarch Steward sheet's header. Centred
+          (Decision 74 = AB), the mark in titleLeading, on the drawn gradient. */}
+      {[375, 430].map(w => (
+        <div key={`ai-${w}`}>
+          <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', color: 'var(--mapped-text-subtle-default)', marginBottom: '0.25rem' }}>
+            tone="ai" — {w}px, mark in titleLeading, close only
+          </div>
+          <div
+            data-overlay-header-case={`ai-${w}`}
+            style={{ position: 'relative', width: w, border: '1px solid var(--mapped-border-subtlest-default)' }}
+          >
+            <OverlayHeader
+              tone="ai"
+              title="Monarch Steward"
+              titleLeading={<Icon name="logo_monarch" size="l" />}
+              onClose={() => {}}
+            />
+            <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, background: 'var(--mapped-border-on-color)', opacity: 0.5 }} />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
@@ -1295,7 +1317,7 @@ function ModalDemo() {
 
 // ── Sheet interactive demos ──
 
-type SheetVariant = 'full' | 'headerless' | 'no-actions' | 'tall' | 'back-chevron'
+type SheetVariant = 'full' | 'headerless' | 'no-actions' | 'tall' | 'back-chevron' | 'steward'
 
 const SHEET_VARIANTS: { key: SheetVariant; label: string; note: string }[] = [
   { key: 'full', label: 'Full', note: 'header + content + actions + home indicator' },
@@ -1303,6 +1325,7 @@ const SHEET_VARIANTS: { key: SheetVariant; label: string; note: string }[] = [
   { key: 'no-actions', label: 'No actions', note: 'field lives inside the scrolling content instead' },
   { key: 'tall', label: 'Tall / scrolling', note: 'capped at the viewport; content scrolls, no visible scrollbar' },
   { key: 'back-chevron', label: 'Back chevron', note: 'showCloseButton={false} — one dismissal affordance, not two' },
+  { key: 'steward', label: 'Steward (ai header)', note: 'headerTone="ai" + headerTitleLeading — the Monarch Steward sheet (Gate 115): gradient header, centred title with the mark, a thread of ChatBubbles and PromptChips' },
 ]
 
 function SheetDemo() {
@@ -1365,6 +1388,33 @@ function SheetDemo() {
           The ✕ is suppressed explicitly — it is never auto-hidden just because a leading slot was
           filled.
         </p>
+      </Sheet>
+
+      <Sheet
+        isOpen={open === 'steward'}
+        onClose={close}
+        title="Monarch Steward"
+        headerTone="ai"
+        headerTitleLeading={<Icon name="logo_monarch" size="l" />}
+      >
+        <div role="log" aria-label="Conversation" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--brand-scale-400)' }}>
+          <ChatBubble side="sent">Am I spending more than last month?</ChatBubble>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--brand-scale-200)' }}>
+            <ChatBubble side="received">
+              <span>You spent <strong>12% more</strong> than last month.</span>
+            </ChatBubble>
+            <ChatBubble side="received">
+              <span>Your biggest increases are:</span>
+              <div style={{ background: 'var(--mapped-surface-page)', borderRadius: 'var(--brand-scale-200)', padding: 'var(--brand-scale-200)' }}>
+                <ChartLegendItem title="Dining & Leisure" subtitle="10.2%" amount="RM 1,200.00" icon={<IconObject color="blue" size="l"><Icon name="icon_food" size="l" /></IconObject>} />
+              </div>
+            </ChatBubble>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--brand-scale-200)' }}>
+            <PromptChip variant="outline" label="View my transactions" />
+            <PromptChip variant="outline" label="How do I reduce this?" />
+          </div>
+        </div>
       </Sheet>
 
       <Sheet isOpen={open === 'tall'} onClose={close} title="Transaction detail">
@@ -1473,6 +1523,7 @@ const SIDEBAR_CATEGORIES: { name: string; items: SidebarSection[] }[] = [
     { slug: 'text-area', label: 'Text Area' },
     { slug: 'toggle-chip', label: 'Toggle Chip' },
     { slug: 'filter-chip', label: 'Filter Chip' },
+    { slug: 'prompt-chip', label: 'Prompt Chip' },
   ] },
   { name: 'Sliders', items: [
     { slug: 'slider', label: 'Slider' },
@@ -1509,6 +1560,7 @@ const SIDEBAR_CATEGORIES: { name: string; items: SidebarSection[] }[] = [
     { slug: 'line-chart', label: 'Line Chart' },
     { slug: 'item', label: 'Item' },
     { slug: 'transfer-amount', label: 'Transfer Amount' },
+    { slug: 'chat-bubble', label: 'Chat Bubble' },
     { slug: 'element-wrapper', label: 'Element Wrapper' },
   ] },
   { name: 'Overlays', items: [
@@ -2878,6 +2930,50 @@ export default function App() {
                 ))}
               </div>
             </div>
+          </div>
+        </Section>
+      )}
+
+      {tab === 'components' && <hr style={HR} />}
+
+      {/* ── Prompt Chip (Gate 115, G92) ──────────────────────────────── */}
+      {tab === 'components' && (
+        <Section id="prompt-chip" title="Prompt Chip" description="A suggested question sent with one tap (casestudy_02 chips_prompt). A plain button: never a toggle, never dismissible. Tinted (blue / green fill, default text) or outline (primary border and text). The label wraps. Figma draws no hover or pressed state, so none is added.">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: '343px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--brand-scale-200)' }}>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--mapped-text-subtle-default)' }}>tinted · blue · fill</div>
+              <PromptChip sizing="fill" label="Am I spending more than last month?" />
+              <PromptChip sizing="fill" label="Where did most of my money go this week?" />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--brand-scale-200)' }}>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--mapped-text-subtle-default)' }}>tinted · green · fill (the second wraps)</div>
+              <PromptChip sizing="fill" tint="green" label="Will I reach my savings goal at this rate?" />
+              <PromptChip sizing="fill" tint="green" label="What happens if I increase my monthly savings?" />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--brand-scale-200)' }}>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--mapped-text-subtle-default)' }}>outline · hug</div>
+              <PromptChip variant="outline" label="View my transactions" />
+              <PromptChip variant="outline" label="How do I reduce this?" />
+            </div>
+          </div>
+        </Section>
+      )}
+
+      {tab === 'components' && <hr style={HR} />}
+
+      {/* ── Chat Bubble (Gate 115, G93) ─────────────────────────────── */}
+      {tab === 'components' && (
+        <Section id="chat-bubble" title="Chat Bubble" description="One message in a conversation thread (casestudy_02 chat set). Sent: primary fill, square bottom-right, hugs up to 75%. Received: neutral tint, square bottom-left, the thread less 20px; holds text or composed content. No role of its own — put it in a role=&quot;log&quot; thread.">
+          <div role="log" aria-label="Example conversation" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--brand-scale-400)', maxWidth: '343px' }}>
+            <ChatBubble side="sent">Am I spending more than last month?</ChatBubble>
+            <ChatBubble side="received">You spent 12% more than last month.</ChatBubble>
+            <ChatBubble side="sent">Bi</ChatBubble>
+            <ChatBubble side="received">
+              <span>Here’s what you might be looking for</span>
+              <div style={{ background: 'var(--mapped-surface-page)', borderRadius: 'var(--brand-scale-200)', padding: 'var(--brand-scale-200)' }}>
+                <ListItem title="Bitcoin" titleInfo="BTC" amount="RM 300,000" />
+              </div>
+            </ChatBubble>
           </div>
         </Section>
       )}

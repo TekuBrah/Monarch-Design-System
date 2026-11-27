@@ -435,6 +435,7 @@
   --mapped-surface-primary-default-pressed: var(--alias-primary-800);
   --mapped-surface-primary-default-subtle-pressed: var(--alias-surface-200);
   --mapped-surface-primary-default-subtle-selected: var(--alias-surface-100);
+  --mapped-surface-primary-tint: var(--alias-primary-50);
   --mapped-surface-page: var(--alias-foundations-white);
   --mapped-surface-page-secondary: var(--alias-surface-50);
   --mapped-surface-subtle-default: var(--alias-surface-100);
@@ -452,6 +453,7 @@
   --mapped-surface-success-default: var(--alias-success-700);
   --mapped-surface-success-default-hover: var(--alias-success-800);
   --mapped-surface-success-default-pressed: var(--alias-success-900);
+  --mapped-surface-success-tint: var(--alias-success-100);
   --mapped-surface-disabled-default: var(--alias-surface-50);
   --mapped-surface-interactive-default: var(--alias-interactive-500);
   --mapped-surface-interactive-default-hover: var(--alias-interactive-600);
@@ -465,6 +467,7 @@
   --mapped-surface-subtlest-default: var(--alias-surface-50);
   --mapped-surface-subtlest-hover: var(--alias-surface-150);
   --mapped-surface-subtlest-pressed: var(--alias-surface-200);
+  --mapped-surface-neutral-tint: var(--alias-neutral-50);
   --mapped-surface-elevation-default: var(--alias-foundations-white);
   --mapped-surface-elevation-hover: var(--alias-surface-200);
   --mapped-surface-elevation-pressed: var(--alias-surface-300);
@@ -630,6 +633,7 @@
   --mapped-surface-primary-default-pressed: var(--alias-primary-800);
   --mapped-surface-primary-default-subtle-pressed: var(--alias-surface-800);
   --mapped-surface-primary-default-subtle-selected: var(--alias-surface-900);
+  --mapped-surface-primary-tint: var(--alias-primary-800);
   --mapped-surface-page: var(--alias-foundations-black);
   --mapped-surface-page-secondary: var(--alias-surface-900);
   --mapped-surface-subtle-default: var(--alias-surface-900);
@@ -647,6 +651,7 @@
   --mapped-surface-success-default: var(--alias-success-700);
   --mapped-surface-success-default-hover: var(--alias-success-800);
   --mapped-surface-success-default-pressed: var(--alias-success-900);
+  --mapped-surface-success-tint: var(--alias-success-800);
   --mapped-surface-disabled-default: var(--alias-surface-900);
   --mapped-surface-interactive-default: var(--alias-interactive-500);
   --mapped-surface-interactive-default-hover: var(--alias-interactive-600);
@@ -660,6 +665,7 @@
   --mapped-surface-subtlest-default: var(--alias-surface-950);
   --mapped-surface-subtlest-hover: var(--alias-surface-900);
   --mapped-surface-subtlest-pressed: var(--alias-surface-800);
+  --mapped-surface-neutral-tint: var(--alias-neutral-800);
   --mapped-surface-elevation-default: var(--alias-surface-900);
   --mapped-surface-elevation-hover: var(--alias-surface-800);
   --mapped-surface-elevation-pressed: var(--alias-surface-700);

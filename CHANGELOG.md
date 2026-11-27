@@ -3,6 +3,70 @@
 All notable changes to `@monarch/design-system`.
 
 ---
+## v2.18.0
+
+Gate 115 DS. The three design-system parts Flow 3 (Monarch Steward) draws and the
+DS lacked — gaps G91–G93 — plus the three mapped tints they bind (R115-T1). A minor
+release, additive only (R115-T2). **No default render changes:** every existing
+render in the suite (1,039 renders in 85 test files) and 166 static-markup paths
+(the full OverlayHeader prop matrix and every exported component's default render)
+are byte-identical to v2.17.0, and no existing token value moved. The rulings, the
+Figma read and the measurements are in CLAUDE.md's Gate 115 section.
+
+### Added
+
+- **`OverlayHeader` `tone?: 'default' | 'ai'`** (G91). Omitted or `'default'`, no
+  class is added. `'ai'` adds `mn-overlay-header--ai`: the Steward gradient
+  (`--brand-blue-400` 2.404% → `--brand-blue-500` 28.942% → `--brand-violet-500`,
+  90deg — the same stops as `InlineMessage tone="ai"`), the title in
+  `--mapped-text-on-color-heading`, the controls and slot content in
+  `--mapped-icon-primary-on-color`, the focus ring in `--mapped-border-on-color`,
+  and 8px (`--brand-scale-200`) between `titleLeading` and the title. Centring is
+  untouched: the title stays centred by the fixed side tracks (Decision 74 = AB),
+  overriding Figma's left alignment. `OverlayHeaderTone` is exported.
+- **`Sheet` `headerTone?: OverlayHeaderTone` and `headerTitleLeading?: ReactNode`**
+  (G91). `headerTone` is passed to the header; `headerTitleLeading` is the node
+  centred with the title (`OverlayHeader.titleLeading`, the slot
+  `Modal.headerIconLeft` already maps to) and, like the other header slots,
+  renders the header region on its own. `headerIconLeft` is unchanged (the
+  leading slot at the left edge).
+- **`PromptChip`** (G92), a new component: a plain `<button>` holding one
+  `body/sm` label that wraps. `variant?: 'tinted' | 'outline'` (default
+  `'tinted'`), `tint?: 'blue' | 'green'` (default `'blue'`; the class is not
+  emitted on `outline`), `sizing?: 'hug' | 'fill'` (default `'hug'`), `onClick`,
+  `id`, `className`. Never a toggle, never dismissible. Keyboard ring on
+  `:focus-visible`; no hover or pressed state (Figma draws none). Types
+  `PromptChipProps`, `PromptChipVariant`, `PromptChipTint`, `PromptChipSizing`.
+- **`ChatBubble`** (G93), a new component: `side: 'sent' | 'received'`,
+  `children`, `id`, `className`. Sent: `--mapped-surface-primary-default`, on-colour
+  text, square bottom-right, hugs up to 75% of the thread at its end. Received:
+  `--mapped-surface-neutral-tint`, default text, square bottom-left, the thread
+  less 20px. 12/16 padding, 8px radius, `--shadow-subtlest`, children 8px apart.
+  No role, never focusable: the consumer's thread (`role="log"`) owns that. Types
+  `ChatBubbleProps`, `ChatBubbleSide`.
+- **Three mapped tokens** (R115-T1), through the pipeline:
+  `--mapped-surface-primary-tint` (light `{Primary.50}` = Figma `Blue/50`),
+  `--mapped-surface-success-tint` (light `{Success.100}` = Figma `Green/100`),
+  `--mapped-surface-neutral-tint` (light `{Neutral.50}` = Figma `Slate/50`; a new
+  `surface.neutral` family). Dark: `{Primary.800}`, `{Success.800}`,
+  `{Neutral.800}` — **proposed, Teku to rebind in Figma** (the brand primitives are
+  a single-mode collection, so Figma has no dark value). Default text on each:
+  9.76 / 9.31 / 10.20 light, 9.14 / 6.96 / 7.54 dark.
+- Showcase: a `tone="ai"` row (375 and 430) in Overlay Header; a "Steward (ai
+  header)" sheet in Sheet; new Prompt Chip and Chat Bubble sections.
+- 163 tests in five new files. The suite goes from 1,568 to **1,731** tests, in
+  **92** files. No existing test file was edited.
+
+### Recorded, not fixed (Ruling A)
+
+- **The `ai` header title is under AA on the drawn gradient**: white on Blue/400
+  3.34, Blue/500 4.49, Violet/500 3.03; under a centred "Monarch Steward" the worst
+  point is 4.00 (375) / 4.11 (430), against 4.5 for 16px semibold. The same open
+  item as `InlineMessage tone="ai"` (Gate 73). The close glyph clears 3:1 (worst
+  3.22).
+- In dark, `--mapped-border-default` resolves to the sheet panel's own `#262626`,
+  so the tinted chip's 1px border is invisible there; the fill carries the shape.
+
 ## v2.17.0
 
 Gate 110 DS (build). `ProgressBar` gains a fill option for Flow 2's level card, whose

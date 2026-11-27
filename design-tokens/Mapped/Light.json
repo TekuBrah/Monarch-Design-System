@@ -1136,6 +1136,16 @@
           ],
           "com.figma.hiddenFromPublishing": false
         }
+      },
+      "tint": {
+        "value": "{Primary.50}",
+        "type": "color",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
+        }
       }
     },
     "page": {
@@ -1316,6 +1326,16 @@
           ],
           "com.figma.hiddenFromPublishing": false
         }
+      },
+      "tint": {
+        "value": "{Success.100}",
+        "type": "color",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
+        }
       }
     },
     "disabled": {
@@ -1447,6 +1467,18 @@
       },
       "pressed": {
         "value": "{Surface.200}",
+        "type": "color",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ],
+          "com.figma.hiddenFromPublishing": false
+        }
+      }
+    },
+    "neutral": {
+      "tint": {
+        "value": "{Neutral.50}",
         "type": "color",
         "$extensions": {
           "com.figma.scopes": [

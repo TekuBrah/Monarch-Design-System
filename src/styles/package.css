@@ -36,6 +36,7 @@
 @import '../components/Card/CardMonthlyBudget.css';
 @import '../components/Card/CardSmartInsights.css';
 @import '../components/Card/CardSmartInsightsRow.css';
+@import '../components/ChatBubble/ChatBubble.css';
 @import '../components/Checkbox/Checkbox.css';
 @import '../components/Chips/Chips.css';
 @import '../components/DatePicker/DatePicker.css';
@@ -71,6 +72,7 @@
 @import '../components/ProgressIcon/ProgressIcon.css';
 @import '../components/ProgressRing/ProgressRing.css';
 @import '../components/ProgressStepper/ProgressStepper.css';
+@import '../components/PromptChip/PromptChip.css';
 @import '../components/Radio/Radio.css';
 @import '../components/RangeSlider/RangeSlider.css';
 @import '../components/Select/Select.css';

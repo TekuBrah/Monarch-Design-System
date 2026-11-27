@@ -17,6 +17,11 @@ import { Icon } from '../Icon'
    815:8290 carries one at x=335, 249:178 carries one at x=16. R2's empty slot
    is therefore the source's own mechanism, not an invention. */
 
+/** Gate 115 (G91). `'default'` is the neutral header every overlay already has.
+ *  `'ai'` paints the Monarch Steward gradient (the same three stops as
+ *  `InlineMessage tone="ai"`) with on-colour title, controls and focus ring. */
+export type OverlayHeaderTone = 'default' | 'ai'
+
 export interface OverlayHeaderProps {
   /** Centred title. Figma models this as the `{Header}` text prop. */
   title?: string
@@ -42,6 +47,13 @@ export interface OverlayHeaderProps {
   onClose?: () => void
   /** Accessible name for the close control. */
   closeLabel?: string
+  /** Gate 115 (G91). Fill and foreground of the header. Omitted, the header
+   *  renders exactly as before (no class is added). `'ai'` is the Monarch
+   *  Steward sheet's header: gradient fill, on-colour title, on-colour
+   *  controls, an on-colour focus ring, and 8px between `titleLeading` and the
+   *  title. Centring is unchanged: the title stays centred by R2's fixed
+   *  tracks (Decision 74 = AB), so a leading mark goes in `titleLeading`. */
+  tone?: OverlayHeaderTone
   id?: string
   className?: string
 }
@@ -56,6 +68,7 @@ export function OverlayHeader({
   backLabel = 'Back',
   onClose,
   closeLabel = 'Close',
+  tone,
   id,
   className,
 }: OverlayHeaderProps) {
@@ -67,7 +80,12 @@ export function OverlayHeader({
   const hasTrailing = Boolean(onClose || trailing)
 
   return (
-    <div id={id} className={['mn-overlay-header', className].filter(Boolean).join(' ')}>
+    <div
+      id={id}
+      className={['mn-overlay-header', tone === 'ai' && 'mn-overlay-header--ai', className]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <div
         className="mn-overlay-header__side mn-overlay-header__side--start"
         aria-hidden={hasLeading ? undefined : true}
