@@ -195,3 +195,124 @@
 .mn-field-group > .mn-field {
   flex: none;
 }
+
+/* === Read-only (Gate 119, R119-3, F2 = B) ===
+   Undrawn in Figma (the Field set 39:1367 has no read-only variant). Native
+   `readOnly` keeps the input focusable, selectable and announced; these rules
+   take away every affordance that promises editing:
+   - no hover tint (both rules below restate the resting values);
+   - no typing border and no glow on focus;
+   - a keyboard-only ring around the box (`:focus-visible` on the input);
+   - one quiet fill, so a fixed value does not look like an empty prompt.
+   Every rule is a NEW class or `:has()` on a new class; no v2.18.0 selector
+   or declaration is edited. Specificity is stated per rule, because each one
+   must outrank the existing rule it neutralises. Disabled outranks read-only:
+   every rule is guarded `:not(.mn-field--disabled)`. */
+
+/* (0,2,0) — after .mn-field--subtle (0,1,0), so subtle read-only takes the fill too. */
+.mn-field--readonly:not(.mn-field--disabled) {
+  background: var(--mapped-surface-subtlest-default);
+}
+.mn-field--readonly .mn-field__label,
+.mn-field--readonly .mn-field__input {
+  cursor: default;
+}
+.mn-field--readonly .mn-field__input {
+  caret-color: transparent;
+}
+
+/* No hover tint. (0,6,0) outranks the (0,5,0) hover rule above and restates
+   the resting fill and border. */
+@media (hover: hover) {
+  .mn-field--readonly.mn-field--standard:not(.mn-field--disabled):not(.mn-field--invalid):hover:not(:focus-within) {
+    background: var(--mapped-surface-subtlest-default);
+    border-color: var(--mapped-border-subtlest-default);
+  }
+}
+/* The showcase's forced hover (previewState) — ungated, like every forced state. (0,5,0) > (0,4,0). */
+.mn-field--readonly.mn-field--standard.mn-field--hover:not(.mn-field--disabled):not(.mn-field--invalid) {
+  background: var(--mapped-surface-subtlest-default);
+  border-color: var(--mapped-border-subtlest-default);
+}
+
+/* No typing border: the resting border of each state, restated. (0,5,0) /
+   (0,6,0) / (0,5,0) outrank the (0,3,0) :focus-within rule. An invalid
+   read-only field keeps its 2px error border while focused (the companion
+   rule: an interaction state may not outrank a validity state). */
+.mn-field.mn-field--readonly:not(.mn-field--disabled):not(.mn-field--invalid):focus-within {
+  border-color: var(--mapped-border-subtlest-default);
+  border-width: var(--brand-scale-25); /* 1px */
+}
+.mn-field.mn-field--readonly.mn-field--subtle:not(.mn-field--disabled):not(.mn-field--invalid):focus-within {
+  border-color: transparent;
+}
+.mn-field.mn-field--readonly.mn-field--invalid:not(.mn-field--disabled):focus-within {
+  border-color: var(--mapped-border-error-default);
+  border-width: var(--brand-scale-50); /* 2px */
+}
+/* No glow. */
+.mn-field.mn-field--readonly:not(.mn-field--disabled):focus-within::after {
+  content: none;
+}
+
+/* Focus: the DS ring around the whole box (Button / ListItem / Radio row
+   pattern), keyed to `:focus-visible` on the input (R119-3). Chromium
+   matches `:focus-visible` on ANY text input it focuses, read-only
+   included, so this ring also shows after a pointer press (measured,
+   Chromium 151). A button or radio press shows none. */
+.mn-field--readonly:not(.mn-field--disabled):has(.mn-field__input:focus-visible) {
+  outline: var(--brand-scale-50) solid var(--mapped-border-primary-default); /* 2px */
+  outline-offset: var(--brand-scale-50); /* 2px */
+}
+
+/* === Trailing action (Gate 119, R119-4) ===
+   A <button> in the trailing slot, carrying `.mn-field__icon` too, so its box
+   is the decorative span's 20 × 20 and its glyph colour is the span's token.
+   These rules only strip the UA button chrome. */
+.mn-field__action {
+  position: relative; /* anchors the hit area */
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--brand-scale-100); /* 4px — shapes the focus ring only */
+}
+.mn-field--disabled .mn-field__action {
+  cursor: not-allowed;
+}
+
+/* Hit area: 20 + 2 × 12 = 44 × 44 (Gate 86's mechanism), out of flow. The
+   12px outset ends at the field's inner right edge (padding-right 12px). */
+.mn-field__action::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--brand-scale-300)); /* -12px */
+}
+
+/* The button's own keyboard ring. */
+.mn-field__action:focus-visible {
+  outline: var(--brand-scale-50) solid var(--mapped-border-primary-default); /* 2px */
+  outline-offset: var(--brand-scale-50); /* 2px */
+}
+
+/* `.mn-field:focus-within` would draw the 2px typing border and the glow when
+   the BUTTON takes focus, which says "you are typing". These restore each
+   state's resting border and drop the glow while the action has keyboard
+   focus. `:focus-within` itself is not edited (G103: the MVP's own buttons in
+   `trailingIcon` still light it). (0,5,0) / (0,5,0) / (0,4,0) > (0,3,0). */
+.mn-field:not(.mn-field--disabled):not(.mn-field--invalid):has(.mn-field__action:focus-visible) {
+  border-color: var(--mapped-border-subtlest-default);
+  border-width: var(--brand-scale-25); /* 1px */
+}
+.mn-field--subtle:not(.mn-field--disabled):not(.mn-field--invalid):has(.mn-field__action:focus-visible) {
+  border-color: transparent;
+}
+.mn-field--invalid:not(.mn-field--disabled):has(.mn-field__action:focus-visible) {
+  border-color: var(--mapped-border-error-default);
+  border-width: var(--brand-scale-50); /* 2px */
+}
+.mn-field:not(.mn-field--disabled):has(.mn-field__action:focus-visible)::after {
+  content: none;
+}

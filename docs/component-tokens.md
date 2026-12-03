@@ -1821,6 +1821,45 @@ the whole row; a mouse click or a touch tap shows no ring. `inline` is
 unchanged: 48 Radio, 46 MenuItem, 14 Menu and 10 OptionList render paths
 pinned, 0 moved.
 
+### Layout: tile (Gate 119, v2.19.0, R119-2)
+
+**Figma:** `_09` Make the app easier for you, Contrast/Theme (`892:8440`): three
+choices `892:8481` / `8508` / `8495`, each 86 × 187.39, in a 311-wide row with
+4px padding and `space-between`. A choice is the preview (86 × 135.386, raw app
+artwork), then the radio above its label. The selection is a 4px
+`border/primary/default` border **on the preview** (`892:8482`). There is no
+card chrome.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `layout` | `'inline' \| 'row' \| 'tile'` | `'inline'` | `tile` added |
+| `media` | `ReactNode` | — | `tile` only: the app's artwork, rendered `aria-hidden`. Ignored in `inline` and `row` |
+
+ONE `<label>` wraps the tile: `__media`, then `__tile-text` [the hidden input,
+`__icon-wrap`, `__tile-label`]. `description` and `trailingLabel` are ignored.
+`mn-radio--checked` is emitted by the tile branch only. Group tiles by `name`
+inside a consumer `role="radiogroup"` for native arrow keys.
+
+| Element | Token / class |
+|---|---|
+| Tile | column, gap `--brand-scale-200` (8px); radius `--brand-scale-200` (shapes the ring only); no fill, border, padding or shadow |
+| Media | radius `--brand-scale-200`, `overflow: hidden`; the app sets its size |
+| Selection ring | `::after` on the media, `--brand-scale-100` (4px) solid `--mapped-border-primary-default`, `inset: 0`, above the artwork |
+| Ring, checked + disabled (undrawn) | `--mapped-icon-disabled-default` |
+| Control ↔ label | column, centred, gap `--brand-scale-100` (4px) |
+| Label, unselected | `--mapped-text-subtlest-subtlest`, `.type-body-caption` (2.36:1 on white in light: G101, shipped as drawn) |
+| Label, selected | `--mapped-text-primary-default`, `.type-body-caption-semibold` |
+| Label, disabled | `--mapped-text-disabled-default` |
+| Focus ring (whole tile) | `--brand-scale-50` solid `--mapped-border-primary-default`, offset `--brand-scale-50`, under `:has(.mn-radio__input:focus-visible)`; the control's own small ring is off in `tile` |
+| Control | unchanged: the circle × state table above |
+
+No tile hover or pressed state (none drawn). Measured in headless Chromium, both
+themes, at 320 / 375 / 430: each tile 86 × 187.38 at x = 4 / 112.5 / 221 in the
+311 row, matching Figma; Tab rings the checked tile, ArrowRight moves the
+selection and the ring, a pointer press selects with no ring; the accessible
+names are the labels alone. `inline` and `row` are unchanged: 24 Radio render
+paths hash-pinned with and without `media`, 0 moved.
+
 ---
 
 ## Tab
@@ -2521,6 +2560,71 @@ Measured in the showcase (headless Chromium, both themes): box 343 × 60
 description = the line, `invalid` true for the error and false for the
 helper, read through the accessibility tree. Error glyph and text are
 FieldMessage's own figures.
+
+### Read-only (Gate 119, v2.19.0, R119-3)
+
+**Undrawn in Figma.** The `Field` set (`39:1367`) has no read-only variant, and
+the `_05` review screen (`890:9872`) draws its five values as plain Filled
+fields. The look is the review thread's ruling (F2 = B).
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `isReadOnly` | `boolean` | `false` | Native `readOnly` on the `<input>`. Focusable, selectable, announced as read-only; `onChange` never fires from typing. Ignored by `isCompact`. Not `isDisabled` |
+
+`mn-field--readonly` is added last in the class list, so every v2.18.0 class
+string is unchanged with the prop off (27 FIELD_CASES hash-pinned, 0 moved).
+
+| part | token / value |
+|---|---|
+| fill (standard and subtle) | `--mapped-surface-subtlest-default` |
+| border | unchanged at rest; hover and focus restate it (no hover tint, no typing border) |
+| glow (`::after`) | none |
+| focus ring | `--brand-scale-50` solid `--mapped-border-primary-default`, offset `--brand-scale-50`, under `:has(.mn-field__input:focus-visible)` |
+| invalid | keeps its 2px `--mapped-border-error-default` border while focused |
+| cursor / caret | `default` / `transparent` |
+
+Every rule is a new class or `:has()` on a new class, guarded
+`:not(.mn-field--disabled)`; no v2.18.0 selector or declaration is edited. The
+hover override sits inside `@media (hover: hover)`; the forced `--hover` override
+is ungated, like every forced state.
+
+Measured (headless Chromium, both themes): fill `#f9f9f9` light / `#131313` dark;
+border stays 1px `#cacaca` / `#bdbdbd` on hover and focus; no glow; ring 2px
+`#046eff` offset 2px. Typing changes nothing. **Chromium matches
+`:focus-visible` on any text input it focuses, read-only included, so the ring
+also shows after a pointer press** (a button or radio press shows none).
+
+### Trailing action (Gate 119, v2.19.0, R119-4)
+
+**Figma:** `_08` Create A Password (`891:9536`, `891:9512`): a `Field` whose
+trailing `<element>` (Size M, 20 × 20) holds `visibility_off` in
+`icon/subtle/default`. No hit area and no revealed state are drawn.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `trailingAction` | `{ icon: IconName; label: string; onClick: () => void; isPressed?: boolean }` | In a union with `trailingIcon`: one or the other, by type. Ignored by `isCompact` |
+
+A `<button type="button">` with the decorative span's classes
+(`mn-field__icon mn-field__action`), so its box is the span's 20 × 20 and its
+glyph colour is the span's token. The glyph is `Icon` at `size="m"`. `label` is
+the accessible name and should stay constant ("Show password"); `isPressed`
+makes it a toggle with `aria-pressed`. Never pass a changing name AND
+`isPressed`. The button is disabled with the field.
+
+| part | token / value |
+|---|---|
+| UA chrome | stripped: no margin, padding, border or background; `font: inherit` |
+| radius | `--brand-scale-100` (shapes the ring only) |
+| hit area | `::after`, `inset: calc(-1 * var(--brand-scale-300))`: 20 + 2 × 12 = 44 × 44, out of flow |
+| focus ring | `--brand-scale-50` solid `--mapped-border-primary-default`, offset `--brand-scale-50` |
+| field while the action has keyboard focus | its resting border (1px subtlest; transparent for subtle; 2px error for invalid) and no glow, by `:has(.mn-field__action:focus-visible)` |
+
+`:focus-within` is not edited, so a POINTER press on the action still lights the
+typing border and glow (G103). Measured (headless Chromium, both themes, 320 /
+375 / 430): the button's rect equals the decorative span's; `elementFromPoint`
+hits it 21px out from its centre in all four directions and misses at 23px; the
+field stays 60 tall; Tab order is input → button; Enter and Space toggle
+`aria-pressed`.
 
 ## Select
 
@@ -6637,3 +6741,56 @@ followed.
 
 Dark values are proposals: Figma's brand collection has one mode. Teku rebinds them
 in Figma; until then a Token Studio re-export drops all three (the `kind` precedent).
+
+## Code Input
+
+**Added v2.19.0, Gate 119 (R119-1).** `_07` Verify Your Phone (`1266:14351`),
+row `891:8186`: 343 × 58, six `Select / OTP` frames, `flex: 1 0 0`, gap
+`Scale/200`. A raw row inside the `Onboarding_07` component; no OTP component
+exists in either library. **Figma draws only the filled state**; active,
+invalid and disabled reuse `Field`'s tokens for those states.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `ariaLabel` / `ariaLabelledBy` | `string` | — | Exactly one, by type |
+| `value` | `string` | — | Controlled; digits |
+| `onChange` | `(value: string) => void` | — | Always digits only, at most `length` |
+| `onComplete` | `(value: string) => void` | — | On the change that fills the last slot; never on a render |
+| `length` | `number` | `6` | Slots and `maxLength` |
+| `error` / `helper` | `ReactNode` | — | `FieldMessage` below the row; `error` sets `aria-invalid` and replaces `helper`, but does not repaint the slots |
+| `ariaDescribedBy` | `string` | — | Kept first, then the message line |
+| `isInvalid` | `boolean` | `false` | Every slot takes the error border |
+| `isDisabled`, `id`, `name`, `autoFocus` | — | — | Passed to the input |
+
+ONE `<input type="text" inputmode="numeric" autocomplete="one-time-code"
+pattern="[0-9]*" maxlength={length}>` covers the row, invisible; the slots are
+`aria-hidden` drawings of its value. Paste, change and `beforeinput` are
+sanitised (`maxLength` alone would cut a pasted "123 456" to "123 45": G104). A
+paste of at least `length` digits replaces the value; a shorter one is added at
+the end. Editing is end-only: focus, click, keyup and select put the caret at
+the end, so Backspace deletes the last digit.
+
+| part | token / value | Figma |
+|---|---|---|
+| row gap | `--brand-scale-200` (8px) | `Scale/200` |
+| slot | `flex: 1 1 0`, **58px** FAIL-LOUD literal (G102), padding `--brand-scale-200` 0 | raw 58, `Scale/200` |
+| slot border | constant `--brand-scale-25` (1px) `--mapped-border-subtlest-default` | 1px `border/subtlest/default` |
+| slot radius / fill | `--brand-scale-200` / `--mapped-surface-primary-default-subtle` | `Border Radius/md` / `surface/primary/default-subtle` |
+| digit | `.type-body-m-medium`, `--mapped-text-default-default` | `body/m-medium`, `text/default/default` |
+| active (undrawn) | border `--mapped-border-primary-default` + 1px inset shadow of the same | — |
+| invalid (undrawn) | every slot: `--mapped-border-error-default` + 1px inset | — |
+| disabled (undrawn) | `--mapped-surface-disabled-default`, `--mapped-border-disabled-default`, `--mapped-text-disabled-on-color` | — |
+| caret | 2 × 24, `--mapped-text-default-default`; blinks only under `prefers-reduced-motion: no-preference` | — |
+| message gap | `--brand-scale-100` (4px), `FieldMessage` unchanged | 8px, glyph-less helper (R119-5 divergence) |
+
+The second pixel of a 2px state is an inset shadow, not border width: under
+`flex: 1 1 0` a wider border makes that slot wider than its neighbours. The
+active slot is `min(value.length, length − 1)`, shown only while focused, so a
+full code keeps the last slot ringed and focus stays visible even when invalid.
+
+Measured (headless Chromium, both themes): slots 41.33 / 50.5 / 59.66 wide at
+320 / 375 / 430, 58 tall, the input covering the row; a real paste of
+"123 456" gives `123456` and one `onComplete`; one running caret animation, none
+under `reduce`; the accessibility tree holds one textbox, named, with the helper
+as its description and no digit text. Rest border `#cacaca` on white is 1.64:1
+(the pre-existing input family).

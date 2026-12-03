@@ -3,6 +3,97 @@
 All notable changes to `@monarch/design-system`.
 
 ---
+## v2.19.0
+
+Gate 119 DS. The four design-system parts Flow 12 (onboarding) draws and the DS
+lacked: a one-time-code input, a read-only `Field`, a `Field` trailing action, and
+a `Radio` choice tile. A minor release, additive only. **No default render
+changes:** every existing render in the suite (1,074 renders in 89 test files),
+2,304 static-markup paths (the full `Field` matrix, the `Radio` inline and row
+matrix, `FieldMessage`, `FormField` + `Field`, and every export's default render)
+and the computed style of 2,237 `Field` / `Radio` / composite cases in both themes
+are identical to v2.18.0. No token value moved and no token was added. The
+rulings (R119-1…12), the Figma read and the measurements are in CLAUDE.md's
+Gate 119 section.
+
+### Added
+
+- **`CodeInput`** (R119-1), a new component for a one-time code, PIN or
+  verification code: `length` digit slots (default 6) drawn over ONE native
+  `<input type="text" inputmode="numeric" autocomplete="one-time-code"
+  pattern="[0-9]*">`, so the OS keyboard, SMS autofill, paste and a screen reader
+  all act on one value. Props: `ariaLabel` or `ariaLabelledBy` (exactly one, by
+  type), `value`, `onChange` (always digits only, at most `length`), `onComplete`
+  (fires on the change that fills the last slot, never on a render), `length`,
+  `error`, `helper`, `ariaDescribedBy`, `isDisabled`, `isInvalid`, `id`, `name`,
+  `autoFocus`. Paste, typing and `beforeinput` insertions are sanitised, so
+  "123 456" lands as `123456`; a paste of at least `length` digits replaces the
+  value, a shorter one is added at the end. Editing is end-only: the caret is
+  forced to the end and Backspace deletes the last digit. The slots fill their
+  container. The active slot (Field's focus border) shows only while the input
+  has focus; the caret bar blinks only under
+  `prefers-reduced-motion: no-preference` — the first such rule in
+  `src/components`. Messages are `FieldMessage`, unchanged. Types
+  `CodeInputProps`.
+- **`Field` `isReadOnly?: boolean`** (R119-3). Native `readOnly`: the value stays
+  in the Tab order, selectable and announced as read-only. No hover tint, no
+  typing border or glow; a focus ring around the box under `:focus-visible` on the
+  input; a `--mapped-surface-subtlest-default` fill; `cursor: default` and no
+  caret. Not `isDisabled`. `isCompact` ignores it.
+- **`Field` `trailingAction?: { icon, label, onClick, isPressed? }`** (R119-4), in
+  a union with `trailingIcon` (one or the other). A `<button type="button">` in
+  the trailing slot with the span's own classes, so the 20px glyph sits exactly
+  where the decorative icon does. A constant `label` is its name; `isPressed`
+  makes it a toggle with `aria-pressed`. 44 × 44 hit area (out of flow), its own
+  focus ring, disabled with the field. While it has keyboard focus the field keeps
+  its resting border and no glow; `:focus-within` itself is unchanged.
+- **`Radio` `layout="tile"` and `media?: ReactNode`** (R119-2). The `_09` choice:
+  the app's artwork (`aria-hidden`), then the control above a centred caption
+  label (semibold and primary when checked). The selection is a 4px
+  `--mapped-border-primary-default` ring ON the artwork. Keyboard focus rings the
+  whole tile; a pointer press shows none. No tile hover. `description` and
+  `trailingLabel` are ignored in `tile`; `media` is ignored in `inline` and `row`.
+- Showcase: a Code Input section; `Field` read-only and trailing-action rows; a
+  `Radio` tile row with placeholder artwork.
+- 233 tests in four new files, plus one shared pin helper
+  (`src/test/gate119Cases.tsx`). The suite goes from 1,731 to **1,964** tests, in
+  **96** files. No existing test file was edited.
+
+### Rulings made after the prototype
+
+- **R119-3 amended:** the read-only ring shows on any focus of the input.
+  Chromium matches `:focus-visible` on a pointer-focused text input; platform
+  behaviour, accepted.
+- **R119-11:** a checked, disabled tile takes the disabled tokens, now pinned by
+  a test.
+- **R119-12:** computed-style pins use the sorted method
+  (`pin-computed-g119s.mjs`); the unsorted one reports false moves.
+- **Read-only condition:** a read-only field shows no typing border and no glow
+  from any focus source. Phase B: PASS.
+- Phase B found four mutations that survived the whole suite, with the source
+  right in all four places.
+  The fix is four tests and no source change; each was shown failing against its
+  mutation.
+
+### Recorded, not fixed (Ruling A)
+
+- **G100** `Field previewState="focus"` adds `mn-field--focus`, but the focus
+  rules select `.field--focus`, so the showcase's focus rows draw at rest.
+- **G101** the unselected tile label (`text/subtlest/subtlest`) is 2.36:1 on white
+  in light, as drawn.
+- **G102** the `CodeInput` slot height is Figma's raw 58px, with no variable; it
+  ships as a FAIL-LOUD literal until Teku binds one (Decision 88 = A).
+- **G103** `Field`'s `:focus-within` lights the typing border for any focused
+  descendant — including a `trailingAction` focused by a pointer press.
+- **G104** `maxLength` truncates pasted or inserted text before any sanitiser
+  (`CodeInput` avoids it; a plain `Field maxLength` does not).
+- **G105** the dark disabled unchecked `Radio` circle is invisible (1px `#262626`
+  on `#262626`; pre-existing in the atom).
+- **G106** dropping a full code onto a part-filled `CodeInput` appends (`12` +
+  drop `123456` → `121234`) where a paste replaces. Next free gap: G107.
+- Rest input borders are 1.64:1 against the page (a pre-existing family the slots
+  join).
+
 ## v2.18.0
 
 Gate 115 DS. The three design-system parts Flow 3 (Monarch Steward) draws and the

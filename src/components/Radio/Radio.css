@@ -214,3 +214,80 @@
 .mn-radio--row .mn-radio__input:focus-visible + .mn-radio__icon-wrap {
   outline: none;
 }
+
+/* === layout="tile" (Gate 119, R119-2) ===
+   The `_09` choice, Figma `892:8481` / `8508` / `8495` (86 × 187.39 each):
+   a column, gap Scale/200 (8): the media, then [control above label] with
+   gap Scale/100 (4), centred. NO card chrome (no fill, border, padding or
+   shadow on a choice): Figma draws none. No tile hover or pressed state
+   (none drawn, the R97-4 precedent); the control keeps the atom's own.
+   `.mn-radio--checked` is emitted by the tile branch only. */
+.mn-radio--tile {
+  position: relative; /* contains the visually hidden input */
+  flex-direction: column;
+  gap: var(--brand-scale-200); /* 8px: media ↔ control */
+  border-radius: var(--brand-scale-200); /* 8px — shapes the focus ring only */
+}
+
+/* The app's artwork. No size: the app sets it (86 × 135.386 in `_09` is an
+   off-ramp, fractional artwork size). Clipped to the 8px radius it is drawn
+   with (`Border Radius/md`). aria-hidden in the markup. */
+.mn-radio__media {
+  position: relative;
+  display: block;
+  border-radius: var(--brand-scale-200); /* 8px */
+  overflow: hidden;
+}
+
+/* The selection ring, Figma `892:8482`: a 4px `border/primary/default`
+   border ON the preview. An overlay, not a border on the slot, so it never
+   moves the layout and the artwork cannot paint over it. */
+.mn-radio--tile.mn-radio--checked .mn-radio__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: var(--brand-scale-100) solid var(--mapped-border-primary-default); /* 4px */
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Undrawn: a checked DISABLED tile. The ring follows the atom's disabled
+   checked fill rather than staying primary beside a grey control. */
+.mn-radio--tile.mn-radio--checked.mn-radio--disabled .mn-radio__media::after {
+  border-color: var(--mapped-icon-disabled-default);
+}
+
+.mn-radio__tile-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--brand-scale-100); /* 4px: control ↔ label */
+}
+
+/* Unselected: `body/caption` + `text/subtlest/subtlest`, as drawn. That pair
+   is 2.36:1 on white in light (G101, Ruling A: shipped as drawn, recorded). */
+.mn-radio__tile-label {
+  color: var(--mapped-text-subtlest-subtlest);
+  text-align: center;
+}
+/* Selected: `body/caption-semibold` (the class switches in the markup) +
+   `text/primary/default`. */
+.mn-radio--tile.mn-radio--checked .mn-radio__tile-label {
+  color: var(--mapped-text-primary-default);
+}
+.mn-radio--tile.mn-radio--disabled .mn-radio__tile-label {
+  color: var(--mapped-text-disabled-default);
+}
+
+/* Keyboard focus rings the WHOLE tile, only under :focus-visible on the
+   native input (R97-3's rule, same token and shape), so a pointer press never
+   shows it. The atom's own small ring is suppressed, so there is one ring. */
+.mn-radio--tile:has(.mn-radio__input:focus-visible) {
+  outline: var(--brand-scale-50) solid var(--mapped-border-primary-default); /* 2px */
+  outline-offset: var(--brand-scale-50); /* 2px */
+}
+
+.mn-radio--tile .mn-radio__input:focus-visible + .mn-radio__icon-wrap {
+  outline: none;
+}

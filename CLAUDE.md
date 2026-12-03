@@ -3574,6 +3574,95 @@ and only by the modifier class.
 - R115-12 (F12): PromptChip renders 30 tall on desktop and 26 at 375 against Figma's 28, because the DS border sits outside the box (the same family as G70); no inset-shadow border idiom.
 - Found: G95 = dark --mapped-border-default equals the dark elevation surface #262626 (1.00:1), so border/default is invisible on dark sheets and cards (DS round). The second received bubble on 1266:14410 squaring the wrong corner is a Figma tidy-up owed by Teku, not followed. The showcase's sideways scroll at 375 is the existing hygiene item.
 
+## Gate 119 DS — Flow 12 parts: `CodeInput`, `Field` read-only and trailing action, `Radio` tile (v2.19.0)
+
+Built on `main` at `21d6013` (`v2.18.0`). Phase A investigated and proposed
+(`D:\Claude\_handoffs\gate119-ds-phaseA\REPORT.md`); Phase A2 wrote and proved
+the whole change in a census copy and handed a byte-exact package to a Sonnet
+build (`D:\Claude\_handoffs\gate119-ds-phaseA2\`: `REPORT.md`, `PINS.md`,
+`out\FOR-BUILD.md`). The build session staged the 20 paths with `git add` when
+Teku said to; no commit, tag or push. Release notes are in
+`CHANGELOG.md` v2.19.0; props and tokens in `docs/component-tokens.md` (Code
+Input; Field "Read-only" and "Trailing action"; Radio "Layout: tile").
+
+### 0 · Rulings (review thread, 2 Dec 2026; overturnable)
+
+| | ruling |
+|---|---|
+| R119-1 | `CodeInput` (F6, F8, F10): the props as Phase A's type; ONE input over `aria-hidden` slots; fixed `type="text"`, `inputMode="numeric"`, `autoComplete="one-time-code"`, `maxLength`, `pattern="[0-9]*"`; sanitise on change, paste and `beforeinput`; end-only editing; always fills its container; the caret blinks only under `prefers-reduced-motion: no-preference`; active and invalid by a constant 1px border + 1px inset shadow; undrawn states take `Field`'s tokens |
+| R119-2 | `Radio layout="tile"` + `media` (F1): ring on `::after`; whole-tile focus by `:has(.mn-radio__input:focus-visible)`; no tile hover; `description` / `trailingLabel` ignored in tile, `media` ignored elsewhere; grouping is the consumer's |
+| R119-3 | `Field isReadOnly` (F2 = B): native `readOnly`; focusable; no hover tint, typing border or glow; ring by `:has(.mn-field__input:focus-visible)`; fill `--mapped-surface-subtlest-default`; `cursor: default`, `caret-color: transparent`; `isCompact` ignores it; not `isDisabled` |
+| R119-4 | `Field trailingAction` (F7 = A): a union with `trailingIcon`; `{ icon, label, onClick, isPressed? }`; a `<button type="button">` with the span's classes; constant name + `aria-pressed`; 44 × 44 hit area by `::after` (Gate 86); its own ring; `:has(.mn-field__action:focus-visible)` restores the resting border and drops the glow; `:focus-within` NOT edited |
+| R119-5 | `CodeInput` reuses `FieldMessage` unchanged; `_07`'s glyph-less helper 8px below is a recorded divergence |
+| R119-6 | The unselected tile label ships as drawn (G101) |
+| R119-7 | The slot height is a 58px FAIL-LOUD literal (gap protocol (b)), naming `_07` `891:8186` and G102. Teku's **Decision 88 = A**: the literal ships until Teku binds a Figma variable (G102) |
+| R119-8 | Route: A2 prototype → a Sonnet build that copies files byte-for-byte → Phase B (mutations, three clean runs, the release). v2.19.0 |
+| R119-9 | Gaps G100–G104 (below). Recorded with no number: `HeaderDefault`'s action is `<a href="#">`; no `prefers-reduced-motion` rule existed in `src/components` before `CodeInput`; rest input borders 1.64:1. Next free gap was then G105; it is now **G107** (§1) |
+| R119-10 | The render baseline at v2.18.0 is **1,074 renders in 89 files** (supersedes the 1,039 carried from v2.17.0) |
+
+Rulings made after the prototype:
+
+| | ruling |
+|---|---|
+| R119-3 amended | The read-only ring shows on any focus of the input. Chromium matches `:focus-visible` on a pointer-focused text input: platform behaviour, accepted |
+| R119-11 | A checked, disabled tile takes the disabled tokens. Pinned by a test |
+| R119-12 | Computed-style pins use the sorted method, `pin-computed-g119s.mjs`; the unsorted one reports false moves |
+| Condition (3 Dec) | A read-only field shows no typing border and no glow from any focus source. Phase B: **PASS** |
+
+Phase B stopped on a finding: four mutations survived the whole suite (a disabled `CodeInput` slot's `box-shadow: none`, the disabled trailing action's cursor, the R119-11 ring, an all-digit autofill).
+The source was right in all four; the fix added four tests and changed no source, and each was shown failing against its mutation.
+
+### 1 · Gaps opened (recorded, not fixed)
+
+| gap | finding |
+|---|---|
+| G100 | `Field previewState="focus"` adds `mn-field--focus`, but the focus rules select `.field--focus` (no `mn-`), so the showcase's focus rows draw at rest. Fixing it moves those renders: the DS round's |
+| G101 | The unselected tile label, `text/subtlest/subtlest` `#9eaab9`, is 2.36:1 on white in light (4.61 dark) |
+| G102 | The `CodeInput` slot height has no Figma variable; Teku binds one, then the literal is swapped |
+| G103 | `Field`'s `:focus-within` lights the typing border for any focused descendant: the MVP's filter buttons in `trailingIcon`, and a `trailingAction` focused by a POINTER press (A2 measured it; keyboard focus is restored by R119-4) |
+| G104 | `maxLength` truncates pasted or inserted text before any sanitiser ("123 456" → "123 45"); any `Field maxLength` consumer meets it |
+| G105 | The dark disabled unchecked `Radio` circle is invisible: 1px `#262626` on `#262626`. Pre-existing in the atom |
+| G106 | Dropping a full code onto a part-filled `CodeInput` appends (`12` + drop `123456` → `121234`), where a paste replaces |
+
+Next free gap: **G107**.
+
+### 2 · Mechanics a successor would re-derive
+
+- **React's `onBeforeInput` is not the DOM `beforeinput`** (no `inputType`), and
+  **React's `onSelect` does not see a programmatic `select()`** (measured in
+  Chromium). `CodeInput` binds both natively in one effect and reads the latest
+  props through a ref (the G31 pattern).
+- **A border that grows 1→2px makes that slot wider** under `flex: 1 1 0`, whose
+  base size includes the border (measured 52.17 vs 50.17). The second pixel is an
+  inset shadow.
+- **Chromium matches `:focus-visible` on any focused text input, read-only
+  included**, even after a pointer press (probed on a bare page, Chromium 151;
+  a button or radio press does not). So R119-3's ring also shows on click. A
+  pointer press on a `trailingAction` does NOT match `:focus-visible`, so the field
+  lights its typing border then (G103).
+- **Computed-style pins must sort each element's properties.** Chromium enumerates
+  custom properties in an order that changes when the stylesheet changes: the
+  first A2 comparison read 4,474 of 4,474 pairs "moved" with every value
+  identical (a multiset diff found nothing; a positional diff found the same
+  values swapped). The pin script was re-run with properties sorted
+  (multiplicity kept): control reproduced it twice and proto matched it exactly.
+- **Tooling, Git Bash:** `sed -i` strips CR from a CRLF file, and `cat -A`
+  shows CRLF lines as LF. Check line endings with a byte scan.
+- **Lesson:** the `Field` glow is its `::after`, so a focus check must read `::after`, not `box-shadow`.
+- **Lesson:** give a census `node_modules` one junction per package, not one for the folder (a whole-folder junction lets `tsc -b` write into the repo).
+
+### 3 · Counts
+
+| | v2.18.0 | v2.19.0 |
+|---|---|---|
+| tests / files | 1,731 / 92 | **1,964 / 96** |
+| component folders / CSS files | 60 / 70 | **61 / 71** (71/71 registered) |
+| suite renders (capture shim) | 1,074 in 89 files | 1,074 unchanged, 0 moved, 0 lost; +72 new |
+| static markup paths | 2,304 | 2,304, 0 moved; 3,816 new-prop cases, 3,800 equal to their pins |
+| computed style (both themes) | 4,474 pairs | 4,474, 0 moved (sorted pin) |
+| `build:tokens` | — | content-identical |
+| `dist/index.js` / `dist/index.css` | 5,629,593 / 166,637 B | **5,634,594 / 172,274 B** |
+
 ## Known open items
 - **Heading font-size in source**: Figma composites wire `{fontSize.N}` (static), not a
   responsive token. Resolved at build time by mapping heading keys → responsive vars.

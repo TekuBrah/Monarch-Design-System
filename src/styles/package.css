@@ -37,6 +37,7 @@
 @import '../components/Card/CardSmartInsights.css';
 @import '../components/Card/CardSmartInsightsRow.css';
 @import '../components/ChatBubble/ChatBubble.css';
+@import '../components/CodeInput/CodeInput.css';
 @import '../components/Checkbox/Checkbox.css';
 @import '../components/Chips/Chips.css';
 @import '../components/DatePicker/DatePicker.css';

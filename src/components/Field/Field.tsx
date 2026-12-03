@@ -1,11 +1,44 @@
 import React, { useId } from 'react'
 import { useFormFieldContext, isPresent } from '../FormField/FormFieldContext'
 import { FieldMessage } from '../FieldMessage'
+import { Icon } from '../Icon'
+import type { IconName } from '../Icon'
 import './Field.css'
 
 export type FieldAppearance = 'standard' | 'subtle'
 
-export interface FieldProps {
+/* Gate 119 (R119-4). The trailing slot holds EITHER a decorative node
+   (`trailingIcon`) OR one DS-drawn action (`trailingAction`), never both: a
+   union type, the HeaderBg precedent (Gate 86). Omitting `trailingAction`
+   renders exactly what v2.18.0 rendered. */
+type FieldTrailing =
+  | { trailingIcon?: React.ReactNode; trailingAction?: undefined }
+  | {
+      /** Gate 119 (R119-4). A real `<button type="button">` in the trailing
+       *  slot, in place of the decorative span and with the span's own
+       *  classes, so the glyph sits where Figma draws it (`_08`'s 20px
+       *  `<element>` Size M). The DS renders `icon` at `size="m"`.
+       *
+       *  `label` is the button's accessible name and should stay CONSTANT
+       *  ("Show password"). Pass `isPressed` to make it a toggle: the button
+       *  then carries `aria-pressed`. Never change the name AND pass
+       *  `isPressed` ("Hide password, pressed" reads as a double negative).
+       *  Without `isPressed` it is a plain action with no `aria-pressed`.
+       *
+       *  The button is disabled with the field. `isCompact` has no trailing
+       *  slot and ignores it. The hit area is 44 × 44 (out of flow). KEYBOARD
+       *  focus on the button keeps the field's resting border (no typing
+       *  border); a pointer press still lights `:focus-within`, which is G103. */
+      trailingAction: {
+        icon: IconName
+        label: string
+        onClick: () => void
+        isPressed?: boolean
+      }
+      trailingIcon?: undefined
+    }
+
+interface FieldBaseProps {
   appearance?: FieldAppearance
   /** Visible floating label inside the field. Maps to Figma `Label=True`. */
   label?: string
@@ -14,7 +47,6 @@ export interface FieldProps {
   defaultValue?: string
   onChange?: (value: string) => void
   leadingIcon?: React.ReactNode
-  trailingIcon?: React.ReactNode
   /** Figma `Is compact` — square, icon-only field (no text/label). */
   isCompact?: boolean
   isDisabled?: boolean
@@ -63,7 +95,17 @@ export interface FieldProps {
   maxLength?: number
   /** Passed to the `<input>`. */
   autoComplete?: string
+  /** Gate 119 (R119-3). A value the user can read, select and copy but not
+   *  change: native `readOnly` on the `<input>`, so it stays in the Tab order,
+   *  is announced as read-only, and `onChange` never fires. Undrawn in Figma:
+   *  no hover tint, no typing border or glow, a keyboard-only focus ring
+   *  around the box, and a `--mapped-surface-subtlest-default` fill (F2 = B).
+   *  NOT `isDisabled`, which leaves the Tab order and greys the value out.
+   *  Ignored by `isCompact` (no input). */
+  isReadOnly?: boolean
 }
+
+export type FieldProps = FieldBaseProps & FieldTrailing
 
 export function Field({
   appearance = 'standard',
@@ -90,6 +132,8 @@ export function Field({
   inputMode,
   maxLength,
   autoComplete,
+  isReadOnly = false,
+  trailingAction,
 }: FieldProps) {
   const autoId = useId()
   const inputId = id ?? autoId
@@ -119,6 +163,9 @@ export function Field({
     isInvalid && 'mn-field--invalid',
     previewState && `mn-field--${previewState}`,
     sizing === 'fill' && 'mn-field--fill',
+    // Gate 119 (R119-3): last, so every v2.18.0 class string is unchanged
+    // when the prop is off; never on compact, which has no input.
+    isReadOnly && !isCompact && 'mn-field--readonly',
   ]
     .filter(Boolean)
     .join(' ')
@@ -161,6 +208,7 @@ export function Field({
             value={value}
             defaultValue={defaultValue}
             disabled={isDisabled}
+            readOnly={isReadOnly}
             required={isRequired}
             aria-required={isRequired || undefined}
             aria-invalid={isInvalid || formField?.hasError || ownTone === 'error' || undefined}
@@ -174,7 +222,20 @@ export function Field({
           />
         </div>
       </div>
-      {trailingIcon && <span className="mn-field__icon">{trailingIcon}</span>}
+      {trailingAction ? (
+        <button
+          type="button"
+          className="mn-field__icon mn-field__action"
+          aria-label={trailingAction.label}
+          aria-pressed={trailingAction.isPressed}
+          disabled={isDisabled}
+          onClick={trailingAction.onClick}
+        >
+          <Icon name={trailingAction.icon} size="m" />
+        </button>
+      ) : (
+        trailingIcon && <span className="mn-field__icon">{trailingIcon}</span>
+      )}
     </div>
   )
 

@@ -1,0 +1,125 @@
+/* CodeInput — Gate 119 (R119-1). Figma `_07` Verify Your Phone, row
+   `891:8186` (343 × 58, six `Select / OTP` frames, `flex: 1 0 0`, gap
+   Scale/200). Only the FILLED state is drawn: the rest look below is Figma's,
+   and the active, invalid and disabled looks reuse Field's own tokens for
+   those states (Phase A's table, ruled R119-1).
+
+   The real <input> covers the row and is invisible; the slots are aria-hidden
+   drawings of its value. */
+
+.mn-code-input {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--brand-scale-100); /* 4px: row ↔ message, FieldMessage's gap (R119-5) */
+  box-sizing: border-box;
+  width: 100%; /* always fills its container (F10): Figma's slots are flex-fill */
+}
+
+.mn-code-input__row {
+  position: relative; /* the input covers this box */
+  display: flex;
+  align-self: stretch;
+  gap: var(--brand-scale-200); /* 8px = Scale/200 */
+}
+
+/* One slot. `flex: 1 1 0` makes six EQUAL slots out of any column: 50.5 at
+   a 343 column, Figma's figure, which is a consequence of the column and not
+   a size. */
+.mn-code-input__slot {
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  /* FAIL LOUD (gap protocol (b), R119-7, conditional on Decision 88): Figma `_07`
+     `891:8186` draws the slot 58px tall with NO variable bound (raw). Not on
+     the --brand-scale ramp (nearest: --brand-scale-1100 = 48px,
+     --brand-scale-1200 = 56px). Recorded as G102: Teku binds a Figma variable,
+     then this literal is swapped for it. */
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--brand-scale-200) 0; /* 8px 0 */
+  /* The border width is CONSTANT (1px) in every state. A state that grows the
+     border would make that slot wider than the others under `flex: 1 1 0`,
+     whose base size includes the border (measured: 52.17 vs 50.17). The
+     second pixel of a 2px state is an inset shadow instead. */
+  border: var(--brand-scale-25) solid var(--mapped-border-subtlest-default); /* 1px */
+  border-radius: var(--brand-scale-200); /* 8px = Border Radius/md */
+  background: var(--mapped-surface-primary-default-subtle);
+  color: var(--mapped-text-default-default);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* Active (undrawn: Field's focus border) — the slot that takes the next digit,
+   shown only while the input is focused. It is also the keyboard focus
+   indicator: the input itself is invisible. Guarded so it never outranks the
+   invalid or disabled state (the companion rule). */
+.mn-code-input:not(.mn-code-input--disabled):not(.mn-code-input--invalid) .mn-code-input__slot--active {
+  border-color: var(--mapped-border-primary-default);
+  box-shadow: inset 0 0 0 var(--brand-scale-25) var(--mapped-border-primary-default); /* + 1px = 2px */
+}
+
+/* The caret: Field's caret colour, 2 × 24. Shown in the active slot; after
+   the last digit when the code is full, so focus stays visible in every state
+   (an invalid code keeps every slot red). */
+.mn-code-input__caret {
+  flex-shrink: 0;
+  width: var(--brand-scale-50); /* 2px */
+  height: var(--brand-scale-600); /* 24px */
+  background: var(--mapped-text-default-default);
+}
+.mn-code-input__slot--filled .mn-code-input__caret {
+  margin-inline-start: var(--brand-scale-25); /* 1px after the digit */
+}
+
+/* It blinks only for users who have not asked for reduced motion. With
+   `reduce` it is a steady bar. */
+@media (prefers-reduced-motion: no-preference) {
+  .mn-code-input__caret {
+    animation: mn-code-input-caret 1s steps(1) infinite;
+  }
+}
+@keyframes mn-code-input-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Invalid (undrawn: Field's invalid border) — every slot, 1px border + 1px
+   inset shadow = 2px. */
+.mn-code-input--invalid .mn-code-input__slot {
+  border-color: var(--mapped-border-error-default);
+  box-shadow: inset 0 0 0 var(--brand-scale-25) var(--mapped-border-error-default);
+}
+
+/* Disabled (undrawn: Field's disabled tokens). */
+.mn-code-input--disabled .mn-code-input__slot {
+  background: var(--mapped-surface-disabled-default);
+  border-color: var(--mapped-border-disabled-default);
+  box-shadow: none;
+  color: var(--mapped-text-disabled-on-color);
+}
+.mn-code-input--disabled .mn-code-input__input {
+  cursor: not-allowed;
+}
+
+/* The real input: the whole row is its hit area. Invisible, with no caret of
+   its own (the drawn caret replaces it). 16px text (`type-body-m`) so iOS
+   does not zoom on focus. */
+.mn-code-input__input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  opacity: 0;
+  outline: none;
+  cursor: text;
+}

@@ -40,6 +40,7 @@ import { Link } from '@monarch/design-system'
 import { Breadcrumbs } from '@monarch/design-system'
 import { Loader } from '@monarch/design-system'
 import { Field } from '@monarch/design-system'
+import { CodeInput } from '@monarch/design-system'
 import { Select } from '@monarch/design-system'
 import { SelectTransfer } from '@monarch/design-system'
 import type { SelectTransferAppearance } from '@monarch/design-system'
@@ -1514,6 +1515,7 @@ const SIDEBAR_CATEGORIES: { name: string; items: SidebarSection[] }[] = [
     { slug: 'radio', label: 'Radio' },
     { slug: 'toggle', label: 'Toggle' },
     { slug: 'field', label: 'Field' },
+    { slug: 'code-input', label: 'Code Input' },
     { slug: 'select', label: 'Select' },
     { slug: 'select-transfer', label: 'Select / Transfer' },
     { slug: 'select-wallet-account', label: 'Select / Wallet Account' },
@@ -1597,6 +1599,13 @@ export default function App() {
   const [cbNotify, setCbNotify] = useState(true)
   const [radioValue, setRadioValue] = useState('standard')
   const [feeValue, setFeeValue] = useState('regular')
+  const [tileValue, setTileValue] = useState('standard')
+  const [codeValue, setCodeValue] = useState('')
+  const [codeCompleted, setCodeCompleted] = useState(0)
+  const [codeErrorValue, setCodeErrorValue] = useState('123456')
+  const [revealPassword, setRevealPassword] = useState(false)
+  const [revealPlain, setRevealPlain] = useState(false)
+  const [fieldActionCount, setFieldActionCount] = useState(0)
   const [tagSelected, setTagSelected] = useState<Record<string, boolean>>({ groceries: true })
   const [sidebarSearch, setSidebarSearch] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -2191,6 +2200,22 @@ export default function App() {
                 ))}
               </div>
             </div>
+            <div className="showcase-interactive" style={{ marginTop: '1rem' }}>
+              <div className="showcase-interactive__label" id="radio-tile-demo-title">
+                layout=&quot;tile&quot; + media — Contrast/Theme (v2.19.0): the ring sits on the media; Tab in for the whole-tile ring. Placeholder media, 86 × 135.386
+              </div>
+              <div id="radio-tile-demo" role="radiogroup" aria-labelledby="radio-tile-demo-title" style={{ display: 'flex', justifyContent: 'space-between', padding: '4px', width: '311px', boxSizing: 'border-box' }}>
+                {([['standard', 'Standard', 'var(--mapped-surface-subtlest-default)'], ['dimmed', 'Dimmed', 'var(--mapped-surface-default-default)'], ['high-contrast', 'High Contrast', 'var(--mapped-text-default-default)']] as const).map(([val, label, fill]) => (
+                  <Radio key={val} layout="tile" name="contrast-theme" value={val} label={label} isChecked={tileValue === val} onChange={() => setTileValue(val)} media={<span style={{ display: 'block', width: '86px', height: '135.386px', background: fill }} />} />
+                ))}
+              </div>
+              <div id="radio-tile-demo-states" style={{ display: 'flex', gap: '1.5rem', marginTop: '1rem', alignItems: 'flex-start' }}>
+                <Radio layout="tile" name="tile-states-a" value="a" label="Disabled" isDisabled media={<span style={{ display: 'block', width: '86px', height: '135.386px', background: 'var(--mapped-surface-subtlest-default)' }} />} />
+                <Radio layout="tile" name="tile-states-b" value="b" label="Checked + disabled" isChecked isDisabled media={<span style={{ display: 'block', width: '86px', height: '135.386px', background: 'var(--mapped-surface-subtlest-default)' }} />} />
+                <Radio layout="tile" name="tile-states-c" value="c" label="Invalid" isInvalid media={<span style={{ display: 'block', width: '86px', height: '135.386px', background: 'var(--mapped-surface-subtlest-default)' }} />} />
+                <Radio layout="tile" name="tile-states-d" value="d" label="No media" isChecked />
+              </div>
+            </div>
           </Section>
         </>
       )}
@@ -2267,6 +2292,84 @@ export default function App() {
                   </div>
                   <div id="field-message-demo-helper" style={{ width: '343px' }}>
                     <Field sizing="fill" label="Account Number" inputMode="numeric" maxLength={16} autoComplete="off" helper="The 10–16 digits on your statement" />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>Read-only — isReadOnly (v2.19.0): focusable, no hover tint, no typing border; Tab in for the ring</div>
+                <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                  <div id="field-readonly-demo" style={{ width: '343px' }}>
+                    <Field sizing="fill" label="Name" value="Margaret Tan" isReadOnly />
+                  </div>
+                  <div id="field-readonly-demo-invalid" style={{ width: '343px' }}>
+                    <Field sizing="fill" label="IC Number" value="900101-14-5678" isReadOnly isInvalid error="This IC number is already registered." />
+                  </div>
+                  <div id="field-readonly-demo-subtle" style={{ width: '343px' }}>
+                    <Field sizing="fill" appearance="subtle" label="Gender" value="Female" isReadOnly />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>Trailing action — trailingAction (v2.19.0): a real button, 44 × 44 hit area, constant name + aria-pressed</div>
+                <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                  <div id="field-action-demo" style={{ width: '343px' }}>
+                    <Field sizing="fill" label="Password" type={revealPlain ? 'text' : 'password'} defaultValue="Demo-Pass-2026" trailingAction={{ icon: revealPlain ? 'visibility' : 'visibility_off', label: 'Show password', isPressed: revealPlain, onClick: () => setRevealPlain(v => !v) }} />
+                  </div>
+                  <div id="field-action-demo-readonly" style={{ width: '343px' }}>
+                    <Field sizing="fill" label="Password" type={revealPassword ? 'text' : 'password'} value="Demo-Pass-2026" isReadOnly trailingAction={{ icon: revealPassword ? 'visibility' : 'visibility_off', label: 'Show password', isPressed: revealPassword, onClick: () => setRevealPassword(v => !v) }} />
+                  </div>
+                  <div id="field-action-demo-plain" style={{ width: '343px' }}>
+                    <Field sizing="fill" label="Search" placeholder="Merchant" trailingAction={{ icon: 'add', label: 'Add merchant', onClick: () => setFieldActionCount(n => n + 1) }} />
+                  </div>
+                  <div id="field-action-demo-reference" style={{ width: '343px' }}>
+                    <Field sizing="fill" label="Password" type="password" defaultValue="Demo-Pass-2026" trailingIcon={<Icon name="visibility_off" size="m" />} />
+                  </div>
+                  <div id="field-action-demo-disabled" style={{ width: '343px' }}>
+                    <Field sizing="fill" label="Password" type="password" defaultValue="Demo-Pass-2026" isDisabled trailingAction={{ icon: 'visibility_off', label: 'Show password', isPressed: false, onClick: () => {} }} />
+                  </div>
+                  <div id="field-action-demo-invalid" style={{ width: '343px' }}>
+                    <Field sizing="fill" label="Password" type="password" defaultValue="short" isInvalid error="At least 8 characters." trailingAction={{ icon: 'visibility_off', label: 'Show password', isPressed: false, onClick: () => {} }} />
+                  </div>
+                </div>
+                <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', color: 'var(--mapped-text-subtle-default)', marginTop: '0.5rem' }}>
+                  reveal (editable): <strong>{revealPlain ? 'on' : 'off'}</strong> · reveal (read-only): <strong>{revealPassword ? 'on' : 'off'}</strong> · add clicks: <strong id="field-action-count">{fieldActionCount}</strong>
+                </div>
+              </div>
+            </div>
+          </Section>
+        </>
+      )}
+
+      {tab === 'components' && <hr style={HR} />}
+
+      {/* ── Code Input ─────────────────────────────────────────────── */}
+      {tab === 'components' && (
+        <>
+          <Section id="code-input" title="Code Input" description="One-time code — ONE native input over aria-hidden slots (v2.19.0). Paste, SMS autofill and Backspace act on the real input; the caret stays at the end. Figma _07 891:8186">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <div>
+                <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>Interactive — type, paste or Backspace</div>
+                <div id="code-input-demo" style={{ width: '343px', maxWidth: '100%' }}>
+                  <CodeInput ariaLabel="Verification code" value={codeValue} onChange={setCodeValue} onComplete={() => setCodeCompleted(n => n + 1)} helper="Resend code in 29s" />
+                </div>
+                <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', color: 'var(--mapped-text-subtle-default)', marginTop: '0.5rem' }}>
+                  value: <strong id="code-input-value">{codeValue || '—'}</strong> · onComplete fired: <strong id="code-input-completed">{codeCompleted}</strong>
+                </div>
+              </div>
+              <div>
+                <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>Filled (as drawn) · error · disabled · length 4</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  <div id="code-input-demo-filled" style={{ width: '343px', maxWidth: '100%' }}>
+                    <CodeInput ariaLabel="Filled code" value="123456" onChange={() => {}} />
+                  </div>
+                  <div id="code-input-demo-error" style={{ width: '343px', maxWidth: '100%' }}>
+                    <CodeInput ariaLabel="Code with error" value={codeErrorValue} onChange={setCodeErrorValue} isInvalid error="That code didn’t match. Try again." />
+                  </div>
+                  <div id="code-input-demo-disabled" style={{ width: '343px', maxWidth: '100%' }}>
+                    <CodeInput ariaLabel="Disabled code" value="12" onChange={() => {}} isDisabled />
+                  </div>
+                  <div id="code-input-demo-pin" style={{ width: '220px', maxWidth: '100%' }}>
+                    <CodeInput ariaLabel="PIN" value="" onChange={() => {}} length={4} />
                   </div>
                 </div>
               </div>
