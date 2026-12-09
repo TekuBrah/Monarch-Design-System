@@ -88,6 +88,21 @@
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+  /* Gate 124 (v2.20.0): `headingTarget` renders one of these classes on an
+     <h1>, whose user-agent margin this removes (OverlayHeader's <h2> title
+     does the same). A span's margin is already 0, so the default render is
+     unchanged. */
+  margin: 0;
+}
+
+/* Gate 124 (v2.20.0, MVP R123-2). The <h1> is focusable by script only
+   (tabIndex -1, never in the Tab order): a screen moves focus to it on a route
+   change so a screen reader announces the new screen. It is not a control, so
+   it draws no focus outline. A span cannot take focus, so this rule matches
+   only the heading. */
+.mn-header-bg__greeting:focus,
+.mn-header-bg__title:focus {
+  outline: none;
 }
 
 .mn-header-bg__notify {

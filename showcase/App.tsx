@@ -4635,6 +4635,37 @@ export default function App() {
               <HeaderDefault title="Send" titleAccent="Ethereum to a very long recipient name" hasSubtitle={false} actionLabel="Cancel" />
             </div>
           </div>
+
+          {/* Gate 124 (v2.20.0, MVP R123-2 / R123-3): the title as the screen's <h1>. Drawn
+              exactly as the span; only the element (and tabIndex -1) changes. */}
+          <div style={{ marginTop: '2.5rem' }}>
+            <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>HeaderDefault — titleAs="h1" (v2.20.0, Gate 124)</div>
+            <div id="header-heading-demo" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxWidth: '375px', border: '1px solid var(--mapped-border-subtlest-default, #ccc)', borderRadius: '0.5rem', overflow: 'hidden' }}>
+              <HeaderDefault title="Settings" hasSubtitle={false} titleAs="h1" />
+              <HeaderDefault title="Send" titleAccent="Ethereum" subtitle="Enter Transfer Details" hasSubtitle actionLabel="Cancel" titleAs="h1" />
+            </div>
+          </div>
+
+          <div style={{ marginTop: '2.5rem' }}>
+            <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>HeaderBg — headingTarget (v2.20.0, Gate 124)</div>
+            <div id="header-bg-heading-demo" style={{ display: 'flex', gap: '2.5rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+              <div style={{ width: '375px', maxWidth: '100%' }}>
+                <HeaderBg
+                  variant="noSearchBar"
+                  headingTarget="greeting"
+                  background={<div style={{ width: '100%', height: '100%', background: 'linear-gradient(160deg, #1a1f6e 0%, #2a4dbd 40%, #4f7fe0 70%, #cfa64a 100%)' }} />}
+                />
+              </div>
+              <div style={{ width: '375px', maxWidth: '100%' }}>
+                <HeaderBg
+                  variant="compact"
+                  title="Finance"
+                  headingTarget="title"
+                  background={<div style={{ width: '100%', height: '100%', background: 'linear-gradient(160deg, #1a1f6e 0%, #2a4dbd 40%, #4f7fe0 70%, #cfa64a 100%)' }} />}
+                />
+              </div>
+            </div>
+          </div>
         </Section>
       )}
 

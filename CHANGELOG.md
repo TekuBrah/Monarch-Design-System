@@ -3,6 +3,53 @@
 All notable changes to `@monarch/design-system`.
 
 ---
+## v2.20.0
+
+Gate 124 DS. The two screen headers can render their title as the screen's
+heading, for the MVP's route-change focus (MVP Gate 123, rulings R123-2 and
+R123-3): on a route change the MVP moves focus to the visible title, rendered as
+`<h1 tabIndex={-1}>`. A minor release, additive and opt-in. **No default render
+changes:** every existing render in the suite (1,147 renders in 93 test files),
+6,728 static-markup paths (including a `HeaderDefault` and a `HeaderBg` matrix)
+and the computed style of 6,645 cases in both themes are identical to v2.19.0.
+No token value moved and no token was added. The rulings, the measurements and
+the MVP call sites are in CLAUDE.md's Gate 124 section.
+
+### Added
+
+- **`HeaderDefault` `titleAs?: 'span' | 'h1'`**, default `'span'`. With `'h1'`
+  the title renders as `<h1 tabIndex={-1}>` with its existing classes. The
+  heading holds `title` and `titleAccent`; the subtitle stays a sibling. No
+  heading when `title` and `titleAccent` are both empty; `isProgressStepper`
+  ignores it (no title).
+- **`HeaderBg` `headingTarget?: 'none' | 'title' | 'greeting'`**, default
+  `'none'`. Names which of the two texts renders as `<h1 tabIndex={-1}>`:
+  `'greeting'` in `default` / `noSearchBar`, `'title'` in `compact`. A target the
+  variant does not render, or an empty text, makes nothing a heading, so at most
+  one heading is ever rendered. The heading holds the text only; the avatar, the
+  notification button and the search field stay outside it.
+- The heading is focusable by script only, never in the Tab order, and draws no
+  focus outline (`:focus { outline: none }` on the title / greeting classes; a
+  span cannot take focus, so the rule matches only the heading). Its user-agent
+  margin is removed (`margin: 0` on the same classes, as `OverlayHeader`'s `<h2>`
+  does); a span's margin is already 0.
+- Drawn exactly as the span: measured in headless Chromium against each span
+  twin, 376 heading cases × 2 themes are byte-identical in pixels and identical in
+  every computed property and box except the browser's own `unicode-bidi: isolate`
+  for `h1`, which has no effect on a block-level box.
+- Showcase: a `titleAs="h1"` row under HeaderDefault and a `headingTarget` row
+  under HeaderBg.
+- 20 tests in two new files (`HeaderDefault.heading.test.tsx`,
+  `HeaderBg.heading.test.tsx`). The suite goes from 1,964 to **1,984** tests, in
+  **98** files. No existing test file was edited.
+
+### Closed
+
+- DS-round record **R97-8 (1)** — `HeaderDefault`'s title is a `<span>`, not a
+  heading — is closed as **available, opt-in** (`titleAs="h1"`). The default
+  stays a span.
+
+---
 ## v2.19.0
 
 Gate 119 DS. The four design-system parts Flow 12 (onboarding) draws and the DS

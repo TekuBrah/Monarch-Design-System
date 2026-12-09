@@ -4800,6 +4800,7 @@ Two components: `HeaderBg` (mobile screen header, background-image slot) and `He
 | `background` | `ReactNode` | **Required** — swappable slot (image, gradient, video, etc.), per source direction |
 | `greeting` | `string` | Shown in `default`/`noSearchBar` |
 | `title` | `string` | Shown in `compact` |
+| `headingTarget` | `'none' \| 'title' \| 'greeting'` | **v2.20.0 (Gate 124).** Default `'none'`, the v2.19.0 markup byte for byte. Names which text renders as the screen's `<h1 tabIndex={-1}>` with its existing classes: `'greeting'` in `default` / `noSearchBar`, `'title'` in `compact`. A target the variant does not render, or an empty text, makes nothing a heading, so at most one heading renders. The heading holds the text only. Focusable by script only (the MVP moves focus there on a route change, R123-2); never in the Tab order |
 | `avatarSrc` / `avatarName` | `string` | Passed through to `Avatar` |
 | `statusBarTime` | `string` | Default `'09:30'` — passed through to `StatusBar` |
 | `searchValue` / `onSearchChange` | `string` / `(value: string) => void` | `default` variant only |
@@ -4826,6 +4827,7 @@ Two components: `HeaderBg` (mobile screen header, background-image slot) and `He
 | Avatar button, focus *(v2.9.0, undesigned)* | The notify button's ring, declaration for declaration: `--brand-scale-50` solid `--mapped-border-primary-default`, offset `--brand-scale-50`. `border-radius: 50%` so the ring follows the circle |
 | Avatar button, hover *(v2.9.0, undesigned)* | `--mapped-surface-overlay-hover` on a `::before` wash over the avatar, inside `@media (hover: hover)` only. This is Tag's `overlay` treatment |
 | Avatar button, pressed *(v2.9.0, undesigned)* | `--mapped-surface-overlay-label-pressed` on the same wash, on `:active`. This is Tag's `overlay` treatment, and it is theme-invariant |
+| Heading *(v2.20.0, `headingTarget`)* | Same classes and tokens as the span. `margin: 0` on `.mn-header-bg__greeting` / `__title` (removes the `<h1>` user-agent margin; a span's is already 0). `.mn-header-bg__greeting:focus, .mn-header-bg__title:focus { outline: none }`: script focus only, not a control. Chromium otherwise draws its `auto` outline, and matches `:focus-visible` on a script focus even after a pointer press, so the rule is on `:focus`. Pixel-identical to the span; the one computed difference is the browser's own `unicode-bidi: isolate` for `h1`, inert on a block-level box |
 | Avatar button, hit area *(v2.9.0)* | `::after` at `inset: calc(-1 * var(--brand-scale-200))`: 32 + 2 × 8 = **48px**, absolutely positioned, so it is out of flow |
 
 ### HeaderDefault props
@@ -4833,6 +4835,7 @@ Two components: `HeaderBg` (mobile screen header, background-image slot) and `He
 | Prop | Type | Notes |
 |---|---|---|
 | `title` / `subtitle` | `string` | |
+| `titleAs` | `'span' \| 'h1'` | **v2.20.0 (Gate 124).** Default `'span'`, the v2.19.0 markup byte for byte. `'h1'` renders the title as `<h1 tabIndex={-1}>` with its existing classes, holding `title` and `titleAccent` (the subtitle stays a sibling). No heading when both are empty; ignored by the stepper variant. Focusable by script only (MVP R123-2); never in the Tab order. Opt in once per screen: a screen with its own `<h1>`, or a header inside a sheet or dialog, leaves it `'span'` |
 | `titleAccent` | `string` | Gate 97 (G65). A second run after `title`, one space between, in `--mapped-text-primary-default`: "Send **Ethereum**". Inside the title span, so the ellipsis covers the whole line. Ignored by the stepper variant |
 | `hasSubtitle` | `boolean` | Default `true` |
 | `isProgressStepper` | `boolean` | Default `false`. Figma never combines this with `actionLabel` |
@@ -4855,6 +4858,7 @@ Two components: `HeaderBg` (mobile screen header, background-image slot) and `He
 | Stepper | Reused `ProgressStepper` |
 | Action | Reused `Link` |
 | Focus ring | Same pattern as `HeaderBg` |
+| Title as heading *(v2.20.0, `titleAs="h1"`)* | Same classes and tokens as the span. `margin: 0` on `.mn-header-default__title`; `.mn-header-default__title:focus { outline: none }`. As `HeaderBg`'s heading row: script focus only, pixel-identical to the span, `unicode-bidi: isolate` the one computed difference |
 
 ### Fixed row heights (Gate 45-B, v2.2.0)
 

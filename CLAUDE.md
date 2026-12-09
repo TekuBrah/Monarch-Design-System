@@ -3663,6 +3663,95 @@ Next free gap: **G107**.
 | `build:tokens` | — | content-identical |
 | `dist/index.js` / `dist/index.css` | 5,629,593 / 166,637 B | **5,634,594 / 172,274 B** |
 
+## Gate 124 DS — headers can render their title as a heading (v2.20.0)
+
+Built on `main` at `dd9802a` (`v2.19.0`). Phase A wrote and proved the whole
+change in a census copy (`D:\Claude\_handoffs\gate124-ds-phaseA\`: `REPORT.md`,
+`out\FOR-BUILD.md`, `out\manifest.json`) and handed a byte-exact package to a
+Sonnet build. Release notes are in `CHANGELOG.md` v2.20.0; props and tokens in
+`docs/component-tokens.md` (Header: the `headingTarget` and `titleAs` rows and
+the two heading token rows).
+
+**Why.** MVP Gate 123 (route-change focus) found 13 of the MVP's 16 routes with
+no heading, because both DS screen headers render their titles as `<span>`s.
+The MVP rulings it builds on:
+
+- **MVP R123-2:** on a route change, focus goes to the screen's visible title,
+  rendered as an `<h1 tabIndex={-1}>`, with no focus ring.
+- **MVP R123-3:** the DS gets the heading first (the R96-6 / Decision 39
+  precedent), as an opt-in prop, with the default render unchanged
+  (R91D-8 / R93D-10). Opt in, not a default: every existing render and pin stays
+  identical, and a screen with its own `<h1>` (the MVP's onboarding steps and its
+  transfer success page) must not get a second one.
+
+**R97-8 (1) is closed as "available, opt-in".** `HeaderDefault`'s title is still
+a `<span>` by default; `titleAs="h1"` makes it a heading.
+
+### 0 · The API
+
+| prop | default | with it set |
+|---|---|---|
+| `HeaderDefault` `titleAs?: 'span' \| 'h1'` | `'span'`: the v2.19.0 markup, byte for byte | `'h1'`: `<h1 tabIndex={-1}>` with the same classes, holding `title` and `titleAccent`; the subtitle stays a sibling. No heading when both texts are empty; `isProgressStepper` ignores it |
+| `HeaderBg` `headingTarget?: 'none' \| 'title' \| 'greeting'` | `'none'`: the v2.19.0 markup, byte for byte | the named text becomes `<h1 tabIndex={-1}>`: `'greeting'` in `default` / `noSearchBar`, `'title'` in `compact`. A target the variant does not render, or an empty text, makes nothing a heading. Only one text renders per variant, so at most one heading exists, by construction |
+
+CSS, on the existing classes (no new class, so the heading and its span twin
+carry the same class list): `margin: 0` (removes the `<h1>` user-agent margin;
+a span's is already 0, as `OverlayHeader`'s `<h2>` title does) and
+`:focus { outline: none }` (a span cannot take focus, so it matches only the
+heading). No token, no new CSS file, CSS registration 71/71 unchanged.
+
+### 1 · Rulings (proposed by Phase A; ruled by the review thread, 9 Dec 2026; overturnable)
+
+| | proposal |
+|---|---|
+| R124-1 | The API as above: `titleAs` and `headingTarget`, defaults `'span'` / `'none'`, no exported type aliases (inline unions, so neither `index.ts` moves) |
+| R124-2 | A heading needs text: an empty title (and no accent) or an empty greeting renders the v2.19.0 span. An empty `<h1>` fails axe `empty-heading` |
+| R124-3 | The outline rule is on `:focus`, not `:focus-visible`. Measured in Chromium: a script focus on the `<h1>` matches `:focus-visible` even after a pointer press, so a `:focus-visible` rule would have the same reach, and `:focus` also covers a browser that does not match it |
+| R124-4 | `unicode-bidi` is left as the browser's `h1` default (`isolate`); the span's is `normal`. It has no effect on a block-level box (both elements are flex items, so blockified), and measured pixels are identical. Not overridden: `OverlayHeader`'s `<h2>` is not either |
+| R124-5 | Route: a Sonnet build copies `out\files` byte for byte → Phase B (mutations, three clean runs, the release) → close, tag `v2.20.0`. Then MVP Gate 123 restarts: re-pin to v2.20.0 and a Phase A2 prototype |
+
+### 2 · Mechanics a successor would re-derive
+
+- **jsdom applies no CSS here** (`vitest.config.ts` sets no `test.css`), so the
+  tests read the margin and the focus rule from the stylesheet
+  (`src/test/componentCss.ts`), and the rendered result was measured in headless
+  Chromium in the census. Without the two rules Chromium draws its `auto` focus
+  outline and the `h1` margin (10.72 px for the 16 px title, 13.4 px for the
+  20 px greeting).
+- **Compare twins in the same slot.** Screenshotting a span render and an `<h1>`
+  render placed one above the other gave 272 of 376 "different" pairs; rendering
+  each alone in the same slot gave 376 of 376 identical, with an off-vs-off
+  control stable. The difference was sub-pixel placement, not the element.
+- **The v2.19.0 render baseline is 1,147 renders in 93 files** (the capture
+  shim). 1,074 in 89 is v2.18.0's (R119-10).
+- **Census tooling:** a whole-folder `node_modules` junction let Vite's config
+  loader write temporary files into the repo's ignored `node_modules/.vite-temp`
+  (removed by Vite; the folder was empty after). Gate 119's lesson again: one
+  junction per package.
+
+### 3 · Measured (census, `control` = `dd9802a`, `proto` = this change)
+
+| | v2.19.0 | v2.20.0 |
+|---|---|---|
+| tests / files | 1,964 / 96 | **1,984 / 98** (+20 in two new files; no existing test edited) |
+| suite renders (capture shim) | 1,147 in 93 files, `6c70417a…` | 1,147 identical, 0 moved, 0 lost; +16 new |
+| static markup paths | 6,728 (Gate 119's 6,120 + a 288-case `HeaderDefault` and 320-case `HeaderBg` matrix) | 6,728, 0 moved, `aca34894…`; 1,216 explicit-default cases equal their twins; 928 new cases checked structurally |
+| computed style (sorted, both themes) | 13,290 pairs | 13,290, 0 moved |
+| new headings vs span twins (Chromium, both themes) | — | 376 × 2: pixels identical; computed style identical except `unicode-bidi` on the `<h1>` |
+| mutations | — | 15 of 15 proved; negative control refused |
+| `build:tokens` | — | content-identical |
+| `dist/index.js` / `dist/index.css` | 5,634,594 / 172,274 B | **5,634,974 / 172,407 B** |
+
+### 4 · MVP call sites (read-only, `main` at `9b83696`)
+
+15 header renders in 14 files: 13 `HeaderDefault`, 2 `HeaderBg` (MVP `9b83696`). Which would opt in is MVP
+Gate 123's to decide; Phase A's reading is in `REPORT.md` §3. The MVP already
+renders its own `<h1>` in `OnboardingScreen.tsx` (each step and the welcome) and
+`TransferDoneScreen.tsx`; the onboarding step header is a stepper (no title). No
+header sits inside a sheet or a dialog.
+
+- **Corrected before the push (Phase B F1, 10 Dec):** the MVP header call-site count was 16 / 14; it is 15 / 13 + 2 (MVP `9b83696`).
+
 ## Known open items
 - **Heading font-size in source**: Figma composites wire `{fontSize.N}` (static), not a
   responsive token. Resolved at build time by mapping heading keys → responsive vars.
