@@ -55,6 +55,22 @@
   padding-bottom: var(--brand-scale-250);
 }
 
+/* Gate 126 (v2.21.0; MVP R125-1 … R125-4): `statusBar="system"` renders no
+   drawn status row; the platform draws the real one. The 8px gap that sat
+   below the drawn row becomes top padding, added to the platform's top
+   inset, so exactly the drawn row's 44px leaves the header (112 -> 68 at
+   inset 0) and the first row still sits 8px below the status bar's edge.
+   The padding goes on the CONTENT, not the header, so the background
+   (`.mn-header-bg__background`, `inset: 0`) still fills the header from
+   y=0, under the platform's status bar.
+   `0px` is env()'s fallback for a browser that does not define the
+   variable (one that does, with no inset, resolves it to 0px itself). It is
+   not a design value, and it must carry a unit: calc() rejects a unitless 0
+   in a sum, and the whole declaration would then be dropped. */
+.mn-header-bg--system-status-bar .mn-header-bg__content {
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--brand-scale-200));
+}
+
 .mn-header-bg__row {
   display: flex;
   align-items: center;

@@ -3752,6 +3752,113 @@ header sits inside a sheet or a dialog.
 
 - **Corrected before the push (Phase B F1, 10 Dec):** the MVP header call-site count was 16 / 14; it is 15 / 13 + 2 (MVP `9b83696`).
 
+## Gate 126 DS — `HeaderBg` can leave the status bar to the system (v2.21.0)
+
+Built on `main` at `ddd0364` (`v2.20.0`). Phase A wrote and proved the whole
+change in a census copy (`D:\Claude\_handoffs\gate126-ds-phaseA\`: `REPORT.md`,
+`out\FOR-BUILD.md`, `out\manifest.json`) and handed a byte-exact package to a
+Sonnet build. Release notes are in `CHANGELOG.md` v2.21.0; props and tokens in
+`docs/component-tokens.md` (Header: the `statusBar` row, the content-padding
+token row and "No status row").
+
+**Why.** `HeaderBg` always rendered the DS `StatusBar`, Figma's drawn 44px 9:41
+row, with no way to remove it. MVP Gate 125 Phase A (16 Dec) found that the app
+therefore draws a fake clock: installed on Android it leaves a 44px blank band
+above every header, and in a phone's Chrome tab it shows a fake 9:41. The
+review thread ruled (16 Dec, delegated, overturnable):
+
+- **MVP R125-1:** no fake status bar anywhere in the app. The DS `StatusBar`
+  component stays; the showcase uses it.
+- **MVP R125-2:** the MVP reserves exactly `env(safe-area-inset-top)`, applied
+  by its shell.
+- **MVP R125-3:** `HeaderBg` without its status row pads its content
+  `calc(env(safe-area-inset-top, 0px) + var(--brand-scale-200))`, so the header
+  is 68 tall at inset 0 (from 112) and the artwork still reaches y=0.
+- **MVP R125-4:** this DS gate comes first and adds that option to `HeaderBg`.
+  An MVP rule on DS internals was rejected.
+
+### 0 · The API
+
+| prop | default | with it set |
+|---|---|---|
+| `HeaderBg` `statusBar?: 'fake' \| 'system'` | `'fake'`: the v2.20.0 markup and CSS, byte for byte | `'system'`: no `StatusBar`; `mn-header-bg--system-status-bar` on the root, after `mn-header-bg--compact` and before a consumer `className`; nothing else in the markup changes. `statusBarTime` is ignored |
+
+CSS, one new rule, after `.mn-header-bg__content`:
+
+```css
+.mn-header-bg--system-status-bar .mn-header-bg__content {
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--brand-scale-200));
+}
+```
+
+The 8px is the content's existing column gap, the one that sat between the
+drawn row and the first row, so exactly the drawn row's 44px leaves the header.
+The padding is on the content, not the root: the background and the compact
+scrim are `inset: 0` on the root and still fill it from y=0. No token was
+added, no CSS file was added, and CSS registration stays 71/71. **This is the
+first `env()` in the DS's component CSS.**
+
+### 1 · Rulings (proposed by Phase A; overturnable)
+
+| | proposal |
+|---|---|
+| R126-1 | The API as above. `statusBar` sits beside `statusBarTime`; the values name who draws the bar. No exported type alias (an inline union, so neither `index.ts` moves) |
+| R126-2 | One reading (`statusBar === 'system'`) drives both the missing row and the class, so the row and the padding that replaces it can never be on, or off, together. Any value other than `'system'` behaves as `'fake'` |
+| R126-3 | `0px` stays in the `env()` fallback. It is not a design value; it carries a unit because `calc()` rejects a unitless 0 in a sum. Measured in Chromium: with `0`, an undefined variable drops the whole declaration (padding 0); with `0px` it falls back to 8 |
+| R126-4 | `statusBarTime` is kept and documented as ignored under `'system'`, as ruled; removing it would be a breaking change |
+| R126-5 | Gate shape: a Sonnet build copies `out\files` byte for byte → Phase B (mutations, three clean runs) → close, tag `v2.21.0` (43 tags). Then MVP Gate 125 A2 re-pins to v2.21.0 |
+
+### 2 · Mechanics a successor would re-derive
+
+- **Chromium always defines `safe-area-inset-top`**, as `0px` with no inset, so
+  the `env()` fallback is never used there. The fallback matters only in a
+  browser that does not define the variable.
+- **CDP `Emulation.setSafeAreaInsetsOverride({ insets: { top, topMax } })`
+  sets the real `env()`** in headless Chromium (Gate 125 found this; it held
+  here). That is how the 47px rows below were measured.
+- **`'fake'` ignores the inset.** At a 47px inset the drawn row still starts at
+  y=0, under a real status bar. That is v2.20.0's behaviour, unchanged; a
+  consumer that wants the inset uses `'system'`.
+- **The MVP's standalone `.mn-header-bg::before` scrim** (MVP `src/index.css`)
+  is the MVP's, and Gate 125's build moves it. Nothing in the DS styles
+  `.mn-header-bg::before`, so the two cannot collide.
+- **axe in jsdom does not flag an `aria-hidden` content wrapper.** Phase A's
+  M17 (the content marked `aria-hidden` under `'system'`) first passed the
+  axe test and was caught only by the markup comparison. The axe test now also
+  finds the `<h1>`, both buttons and the search field by role, which skips
+  hidden subtrees; M17 then failed it on an assertion.
+
+### 3 · Measured (census, `control` = `ddd0364`, `proto` = this change)
+
+| | v2.20.0 | v2.21.0 |
+|---|---|---|
+| tests / files | 1,984 / 98 | **1,993 / 99** (+9 in one new file; no existing test edited) |
+| suite renders (capture shim) | 1,163 in 95 files, `b4054544…` | 1,163 identical, 0 moved, 0 lost; +41 new |
+| static markup paths | 8,872 (Gate 124's whole set, all existing now), `f1015a9b…` | 8,872, 0 moved; 1,920 explicit-default checks equal their twins; 960 `'system'` cases equal their `'fake'` twin minus the row plus the class |
+| computed style (sorted, both themes) | 8,789 cases, 17,578 pairs | 17,578, 0 moved |
+| mutations | — | a negative control (NO PROOF) and 17 mutations, all PROOF; one only after its test was strengthened (§2) |
+| `build:tokens` | — | content-identical |
+| `dist/index.js` / `dist/index.css` | 5,634,974 / 172,407 B | **5,635,065 / 172,535 B** |
+
+The new states, headless Chromium, 375 and 430 wide, light and dark (identical
+in all four):
+
+| variant | `'fake'` | `'system'`, inset 0 | `'system'`, inset 47 |
+|---|---|---|---|
+| `noSearchBar`, `compact` | 112, row at 52 | **68**, row at 8 | **115**, row at 55 |
+| `default` | 166, row 52, search 110 | **122**, row 8, search 66 | **169**, row 55, search 113 |
+
+Background (and the compact scrim) at top 0 and the header's full height in
+every case; no `.mn-status-bar` under `'system'`; 0 page errors.
+
+### 4 · MVP call sites (read-only, `main` at `1c62a7d`)
+
+Two `HeaderBg` renders, both passing `statusBarTime="9:41"`:
+`HomepageScreen.tsx:117` (`noSearchBar`, `headingTarget="greeting"`) and
+`FinanceScreen.tsx:96` (`compact`, `headingTarget="title"`). Both opt in with
+`statusBar="system"` in MVP Gate 125's build, and their `statusBarTime` becomes
+dead. Both are pinned here, by shape, in `HeaderBg.statusbar.test.tsx`.
+
 ## Known open items
 - **Heading font-size in source**: Figma composites wire `{fontSize.N}` (static), not a
   responsive token. Resolved at build time by mapping heading keys → responsive vars.

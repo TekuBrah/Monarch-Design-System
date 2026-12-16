@@ -4785,7 +4785,7 @@ Two components: `HeaderBg` (mobile screen header, background-image slot) and `He
 | Instance | Role |
 |---|---|
 | `Icon` | `notifications` (24px, `l`) in `HeaderBg`; `search` (20px, `m`) in `HeaderBg`'s search field; `arrow_back` (20px, `m`) in `HeaderDefault` |
-| `StatusBar` | Rendered at the top of every `HeaderBg` variant (`mode="Dark"`) — see its own entry below |
+| `StatusBar` | Rendered at the top of every `HeaderBg` variant (`mode="Dark"`) unless `statusBar="system"` (v2.21.0), which renders none — see its own entry below |
 | `Avatar` | Profile photo in `HeaderBg` (`size="m"`, 32px) |
 | `Field` | Search box in `HeaderBg` (`default` variant only), stretched to `width: 100%` via the same scoped override used in `Navigation`/`SideNavigation` |
 | `Badge` | Notification dot (`type="dot" appearance="important"`) in `HeaderBg` |
@@ -4802,7 +4802,8 @@ Two components: `HeaderBg` (mobile screen header, background-image slot) and `He
 | `title` | `string` | Shown in `compact` |
 | `headingTarget` | `'none' \| 'title' \| 'greeting'` | **v2.20.0 (Gate 124).** Default `'none'`, the v2.19.0 markup byte for byte. Names which text renders as the screen's `<h1 tabIndex={-1}>` with its existing classes: `'greeting'` in `default` / `noSearchBar`, `'title'` in `compact`. A target the variant does not render, or an empty text, makes nothing a heading, so at most one heading renders. The heading holds the text only. Focusable by script only (the MVP moves focus there on a route change, R123-2); never in the Tab order |
 | `avatarSrc` / `avatarName` | `string` | Passed through to `Avatar` |
-| `statusBarTime` | `string` | Default `'09:30'` — passed through to `StatusBar` |
+| `statusBarTime` | `string` | Default `'09:30'` — passed through to `StatusBar`. Ignored under `statusBar="system"`, which draws no time |
+| `statusBar` | `'fake' \| 'system'` | **v2.21.0 (Gate 126).** Default `'fake'`, the v2.20.0 markup byte for byte: the drawn 44px `StatusBar` row. `'system'` renders no `StatusBar`, adds `mn-header-bg--system-status-bar` to the root, and pads the content by the platform's top inset plus `--brand-scale-200`, so the platform draws the real status bar over the header's background (MVP R125-1 … R125-4). Every variant keeps its rows, only higher; the background still fills the header from y=0 |
 | `searchValue` / `onSearchChange` | `string` / `(value: string) => void` | `default` variant only |
 | `hasNotification` | `boolean` | Default `true` — shows the badge dot |
 | `onNotificationsClick` | `() => void` | |
@@ -4814,7 +4815,8 @@ Two components: `HeaderBg` (mobile screen header, background-image slot) and `He
 
 | Element | Token |
 |---|---|
-| Status bar | Reused `StatusBar` (`mode="Dark"`) — own padding (`--brand-scale-200`/`--brand-scale-400`), not double-padded by `HeaderBg` |
+| Status bar | Reused `StatusBar` (`mode="Dark"`) — own padding (`--brand-scale-200`/`--brand-scale-400`), not double-padded by `HeaderBg`. Not rendered under `statusBar="system"` |
+| Content top padding *(v2.21.0, `statusBar="system"`)* | `calc(env(safe-area-inset-top, 0px) + var(--brand-scale-200))` on `.mn-header-bg--system-status-bar .mn-header-bg__content`: the platform's top inset plus the 8px gap that sat below the drawn row. On the content, not the root, so the background (`inset: 0`) still starts at y=0. `0px` is `env()`'s fallback for a browser that does not define the variable, not a design value; it carries a unit because `calc()` rejects a unitless 0 in a sum (measured: with `0`, the whole declaration is dropped). The first `env()` in the DS's component CSS |
 | Background | `ReactNode` slot, `object-fit: cover`, absolutely positioned behind content |
 | Compact scrim | `linear-gradient(to top, rgba(0,0,0,0.5), rgba(0,0,0,0))` at 0.8 opacity — a fixed-black legibility scrim over an arbitrary photo, not a design token |
 | Greeting / title / notify icon | `--alias-foundations-white` — deliberately static (see inconsistency note below), `.type-header-h6` (greeting) / `.type-body-m-semibold` (compact title) |
@@ -4943,6 +4945,43 @@ discriminated union: pass both or neither. A `@ts-expect-error` test that `tsc -
   only). Each reuses a treatment the DS already ships for that state; see
   the token table above.
 
+### No status row: `statusBar="system"` (Gate 126, v2.21.0)
+
+Figma draws `Header/bg` with its own status row (`390:641`, the 44px band in
+the *Fixed row heights* table). On a phone that row is a fake clock: the
+platform draws the real status bar. The MVP ruled that no fake status bar is
+drawn anywhere in the app (MVP R125-1 … R125-4), and `HeaderBg` had no way to
+drop its own. `statusBar="system"` drops it:
+
+- **No `StatusBar` renders.** The root gains
+  `mn-header-bg--system-status-bar`. Nothing else in the markup changes; a test
+  derives every `'system'` render from its `'fake'` twin by exactly those two
+  edits.
+- **Top padding = inset + 8px.** The 8px is the column gap that sat between the
+  drawn row and the first row (`--brand-scale-200`). So exactly the drawn row's
+  44px leaves the header, and the first row sits 8px below the platform's
+  status bar.
+- **On the content, not the root.** The background and the compact scrim are
+  `inset: 0` on the root, so they still fill the header from y=0, under the
+  platform's status bar.
+
+Measured in headless Chromium against the built `dist`, 375 and 430 wide, light
+and dark, with the top inset set by CDP `Emulation.setSafeAreaInsetsOverride`
+(the real `env()`):
+
+| variant | `'fake'` (any inset) | `'system'`, inset 0 | `'system'`, inset 47 |
+|---|---|---|---|
+| `noSearchBar` | 112, row at 52 | **68**, row at 8 | **115**, row at 55 |
+| `compact` | 112, row at 52 | **68**, row at 8 | **115**, row at 55 |
+| `default` | 166, row at 52, search at 110 | **122**, row 8, search 66 | **169**, row 55, search 113 |
+
+The background and the scrim measured top 0 and the header's full height in
+every case. No `.mn-status-bar` was present under `'system'`.
+
+**Consumer consequence.** A downstream rule on `.mn-status-bar` (the *Fixed row
+heights* note above describes one) no longer matches inside a `'system'`
+header, because there is no status bar to match. `'fake'` is unchanged.
+
 ### Known Figma inconsistencies
 
 - **`--alias-foundations-white` on `HeaderBg` content**: this is the one deliberate non-`--mapped-*` color in the component. The header's foreground sits on an arbitrary user-supplied photo, not an app surface — `--mapped-*-on-color` tokens flip white↔black with the *app's own* theme (confirmed via `--mapped-text-on-color-heading` and `--mapped-icon-primary-on-color`, both of which invert in dark mode), which would make the text/icon vanish against a photo in dark mode. The static primitive is correct here, same reasoning as `Badge`'s `dark` appearance.
@@ -4959,7 +4998,9 @@ discriminated union: pass both or neither. A `@ts-expect-error` test that `tsc -
 
 A standalone, reusable fake-OS-chrome status bar (time + signal/wifi/battery icons). Composed into
 `HeaderBg` (always `mode="Dark"`, since that header always sits on an image), and usable standalone
-wherever a plain-surface header needs one (`mode="Light"`).
+wherever a plain-surface header needs one (`mode="Light"`). Since v2.21.0 (Gate 126) `HeaderBg`
+renders it only under `statusBar="fake"`, the default; `statusBar="system"` leaves the status bar
+to the platform. `StatusBar` itself is unchanged.
 
 ### Props
 

@@ -4666,6 +4666,37 @@ export default function App() {
               </div>
             </div>
           </div>
+
+          {/* Gate 126 (v2.21.0, MVP R125-1 … R125-4): no drawn status row; the platform draws the
+              real one. The content is padded by the platform's top inset (0 in this page) plus 8px,
+              so each header is 44px shorter and its background still starts at the top edge. */}
+          <div style={{ marginTop: '2.5rem' }}>
+            <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--mapped-text-subtlest-subtlest, #aaa)', marginBottom: '0.75rem' }}>HeaderBg — statusBar="system" (v2.21.0, Gate 126)</div>
+            <div id="header-bg-system-demo" style={{ display: 'flex', gap: '2.5rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+              <div style={{ width: '375px', maxWidth: '100%' }}>
+                <HeaderBg
+                  variant="default"
+                  statusBar="system"
+                  background={<div style={{ width: '100%', height: '100%', background: 'linear-gradient(160deg, #1a1f6e 0%, #2a4dbd 40%, #4f7fe0 70%, #cfa64a 100%)' }} />}
+                />
+              </div>
+              <div style={{ width: '375px', maxWidth: '100%' }}>
+                <HeaderBg
+                  variant="noSearchBar"
+                  statusBar="system"
+                  background={<div style={{ width: '100%', height: '100%', background: 'linear-gradient(160deg, #1a1f6e 0%, #2a4dbd 40%, #4f7fe0 70%, #cfa64a 100%)' }} />}
+                />
+              </div>
+              <div style={{ width: '375px', maxWidth: '100%' }}>
+                <HeaderBg
+                  variant="compact"
+                  title="Finance"
+                  statusBar="system"
+                  background={<div style={{ width: '100%', height: '100%', background: 'linear-gradient(160deg, #1a1f6e 0%, #2a4dbd 40%, #4f7fe0 70%, #cfa64a 100%)' }} />}
+                />
+              </div>
+            </div>
+          </div>
         </Section>
       )}
 

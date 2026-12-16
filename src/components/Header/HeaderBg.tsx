@@ -28,7 +28,19 @@ interface HeaderBgBaseProps {
   headingTarget?: 'none' | 'title' | 'greeting'
   avatarSrc?: string
   avatarName?: string
+  /** The time in the drawn status row. Ignored under `statusBar="system"`,
+   *  which draws no status row. */
   statusBarTime?: string
+  /** Gate 126 (v2.21.0; MVP R125-1 … R125-4): who draws the status bar.
+   *  `'fake'`, the default, renders the DS `StatusBar` (Figma's drawn 44px
+   *  9:41 row) at the top of the content: the v2.20.0 markup byte for byte.
+   *  `'system'` renders no status row and leaves the status bar to the
+   *  platform. The content is then padded by the platform's top inset
+   *  (`env(safe-area-inset-top)`, 0 where there is none) plus
+   *  `--brand-scale-200`, the 8px gap that sat below the drawn row, so every
+   *  variant keeps its rows, only higher, and the background still fills the
+   *  header from its top edge. `statusBarTime` is ignored under `'system'`. */
+  statusBar?: 'fake' | 'system'
   searchValue?: string
   onSearchChange?: (value: string) => void
   hasNotification?: boolean
@@ -64,6 +76,7 @@ export function HeaderBg({
   avatarSrc,
   avatarName,
   statusBarTime = '09:30',
+  statusBar = 'fake',
   searchValue,
   onSearchChange,
   hasNotification = true,
@@ -74,6 +87,9 @@ export function HeaderBg({
 }: HeaderBgProps) {
   const isCompact = variant === 'compact'
   const showSearch = variant === 'default'
+  // One reading drives both halves, so the drawn row and the padding that
+  // replaces it can never be on (or off) together.
+  const isSystemStatusBar = statusBar === 'system'
   // Only one of the two texts is ever rendered (compact: title; else greeting),
   // and the target names one of them, so at most one heading can exist.
   const isTitleHeading = isCompact && headingTarget === 'title' && Boolean(title)
@@ -113,7 +129,7 @@ export function HeaderBg({
 
   return (
     <header
-      className={['mn-header-bg', isCompact && 'mn-header-bg--compact', className]
+      className={['mn-header-bg', isCompact && 'mn-header-bg--compact', isSystemStatusBar && 'mn-header-bg--system-status-bar', className]
         .filter(Boolean)
         .join(' ')}
     >
@@ -123,7 +139,7 @@ export function HeaderBg({
       {isCompact && <div className="mn-header-bg__scrim" aria-hidden="true" />}
 
       <div className="mn-header-bg__content">
-        <StatusBar mode="Dark" time={statusBarTime} />
+        {!isSystemStatusBar && <StatusBar mode="Dark" time={statusBarTime} />}
 
         {isCompact ? (
           <div className="mn-header-bg__row mn-header-bg__row--title">

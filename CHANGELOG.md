@@ -3,6 +3,44 @@
 All notable changes to `@monarch/design-system`.
 
 ---
+## v2.21.0
+
+Gate 126 DS. `HeaderBg` can leave the status bar to the platform. Until now it
+always rendered the DS `StatusBar` (Figma's drawn 44px 9:41 row) at its top,
+with no way to remove it, so an app had to draw a fake clock, or leave a 44px
+band under the real one. This is for the MVP's Gate 125 rulings: no fake status
+bar anywhere in the app (R125-1), a top reserve of exactly
+`env(safe-area-inset-top)` (R125-2), `HeaderBg` without its status row padded by
+the inset plus 8px (R125-3), and that option added in the DS first (R125-4). A
+minor release, additive and opt-in. **No default render changes:** every
+existing render in the suite (1,163 renders in 95 test files), 8,872
+static-markup paths (including a 320-case `HeaderBg` matrix with and without
+headings) and the computed style of 8,789 cases in both themes are identical to
+v2.20.0. No token value moved and no token was added. `StatusBar` itself is
+unchanged. The rulings and the measurements are in CLAUDE.md's Gate 126 section.
+
+### Added
+
+- **`HeaderBg` `statusBar?: 'fake' | 'system'`**, default `'fake'`, the v2.20.0
+  markup byte for byte. With `'system'` the header renders no `StatusBar` and
+  adds the modifier class `mn-header-bg--system-status-bar` to its root (after
+  `mn-header-bg--compact`, before a consumer `className`). Nothing else in the
+  markup changes.
+- Under `'system'` the content is padded
+  `calc(env(safe-area-inset-top, 0px) + var(--brand-scale-200))`: the platform's
+  top inset plus the 8px gap that sat below the drawn row. Every variant keeps
+  its rows, only higher, and the background and the compact scrim still fill the
+  header from y=0. Measured in headless Chromium at 375 and 430 wide, light and
+  dark: `noSearchBar` and `compact` are **68** tall at inset 0 (from 112) with the
+  row at 8, and **115** at a 47px inset with the row at 55; `default` is 122 / 169
+  (from 166). This is the first `env()` in the DS's component CSS.
+- `statusBarTime` is ignored under `'system'`, which draws no time. It is kept,
+  and documented as such.
+- Showcase: a `statusBar="system"` row under HeaderBg, all three variants.
+- 9 tests in one new file, `HeaderBg.statusbar.test.tsx`. The suite goes from
+  1,984 to **1,993** tests, in **99** files. No existing test file was edited.
+
+---
 ## v2.20.0
 
 Gate 124 DS. The two screen headers can render their title as the screen's
